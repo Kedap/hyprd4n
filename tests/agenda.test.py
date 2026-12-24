@@ -57,6 +57,7 @@ assert all(len(r.encode()) <= 75 for r in crudo.split("\r\n"))
 junto = crudo.replace("\r\n ", "")
 assert "SUMMARY:Ñandú\\, a\\; b\\\\c " + "é" * 60 in junto
 assert "LOCATION:https://x.mx/a\\,b" in junto and "DTSTART:20261225T110000Z" in junto
+assert "TRIGGER:-PT10M" in junto  # Thunderbird no pone su aviso a lo importado
 r = agenda.respuesta
 horas = ["12pm", "10am", "4pm"]
 assert r("hora", horas, 0, "", True) == "12pm"  # vacío: lo que se ve

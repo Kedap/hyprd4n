@@ -143,6 +143,7 @@ def ics(titulo, ini, fin, enlace, ahora):
               f"SUMMARY:{texto(titulo)}"]
     if enlace:
         lineas += [f"LOCATION:{texto(enlace)}", f"DESCRIPTION:{texto(enlace)}"]
+    lineas += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{texto(titulo)}", "TRIGGER:-PT10M", "END:VALARM"]
     lineas += ["END:VEVENT", "END:VCALENDAR"]
     salida = []
     for linea in lineas:  # como mucho 75 octetos por renglón, sin partir letras
