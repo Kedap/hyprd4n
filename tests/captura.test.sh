@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/comun/rofi/captura.sh (con grim, slurp, rofi y hyprctl simulados).
+# Pruebas de comun/rofi/captura.sh (con grim, slurp, rofi y hyprctl simulados).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-CAP="$ROOT/hypr/comun/rofi/captura.sh"
+CAP="$ROOT/comun/rofi/captura.sh"
 TMP=$(mktemp -d)
 export TMP
 trap 'rm -rf "$TMP"' EXIT

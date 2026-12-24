@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/comun/rofi/menu.sh: un clic en el riel (códigos 20-25) cambia de modo.
+# Pruebas de comun/rofi/menu.sh: un clic en el riel (códigos 20-25) cambia de modo.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-MENU="$ROOT/hypr/comun/rofi/menu.sh"
+MENU="$ROOT/comun/rofi/menu.sh"
 TMP=$(mktemp -d)
 export TMP
 trap 'rm -rf "$TMP"' EXIT
@@ -56,7 +56,7 @@ correr portapapeles "26" "27" "27" "1"
 es ctrl_tab_recorre_el_riel "portapapeles apps portapapeles bitwarden " "$(abiertos)"
 correr sesion "26" "1"
 es ctrl_tab_fuera_del_riel "sesion apps " "$(abiertos)"
-es ctrl_numero_en_el_orden_del_riel "1 2 3 4 5 6" "$(sed -nE 's/^ *kb-custom-1[1-6]: "Control\+([1-6])";.*/\1/p' "$ROOT/hypr/comun/rofi/base.rasi" | xargs)"
+es ctrl_numero_en_el_orden_del_riel "1 2 3 4 5 6" "$(sed -nE 's/^ *kb-custom-1[1-6]: "Control\+([1-6])";.*/\1/p' "$ROOT/comun/rofi/base.rasi" | xargs)"
 correr proyectos "1"
 es escape_termina "proyectos " "$(abiertos)"
 correr proyectos "0 -1"
@@ -65,14 +65,14 @@ correr nada; rc=$?
 es modo_desconocido "2 si" "$rc $([ -s "$TMP/err" ] && echo si)"
 
 # WhatsApp: alias, luego chats recientes; el nombre elegido llega por stdin al buscador
-mkdir -p "$TMP/repo/hypr/shell/bin" "$TMP/home/.config/hypr-shell" "$TMP/home/.local/state/hypr-rofi"
-cp -r "$ROOT/hypr/comun" "$TMP/repo/hypr/"
-printf '#!/bin/sh\n[ "$1" = --recordar ] || cat >"$TMP/chat"\n' >"$TMP/repo/hypr/shell/bin/chat-whatsapp.py"
-chmod +x "$TMP/repo/hypr/shell/bin/chat-whatsapp.py"
+mkdir -p "$TMP/repo/shell/bin" "$TMP/home/.config/hypr-shell" "$TMP/home/.local/state/hypr-rofi"
+cp -r "$ROOT/comun" "$TMP/repo/"
+printf '#!/bin/sh\n[ "$1" = --recordar ] || cat >"$TMP/chat"\n' >"$TMP/repo/shell/bin/chat-whatsapp.py"
+chmod +x "$TMP/repo/shell/bin/chat-whatsapp.py"
 sed 's/^cat >.*/cat >"$TMP\/filas"/' "$TMP/bin/rofi" >"$TMP/rofi2"
 whatsapp() { # "código salida" → lo que recibe el buscador, entre corchetes
   rm -f "$TMP/chat"; cp "$TMP/bin/rofi" "$TMP/rofi1"; cat "$TMP/rofi2" >"$TMP/bin/rofi"
-  MENU="$TMP/repo/hypr/comun/rofi/menu.sh" correr whatsapp "$@"
+  MENU="$TMP/repo/comun/rofi/menu.sh" correr whatsapp "$@"
   cat "$TMP/rofi1" >"$TMP/bin/rofi"
   [ -e "$TMP/chat" ] && echo "[$(cat "$TMP/chat")]" || echo nada
 }
@@ -113,6 +113,6 @@ correr proyectos "1"
 es colores_de_caelestia '#bfc1ff;' "$(awk '$1=="primary:"{print $2}' "$C")"
 
 # caelestia abre los modos por menu.sh: directos, el riel no haría nada
-es caelestia_usa_menu "1 2 0" "$(grep -c 'rofi/menu.sh bitwarden' "$ROOT/hypr/caelestia/hypr-user.lua") $(grep -cE 'rofi/menu.sh.*(bitwarden|proyectos)' "$ROOT/hypr/caelestia/shell.json") $(cat "$ROOT"/hypr/caelestia/{hypr-user.lua,shell.json} | grep -cE '(bitwarden|proyectos)\.sh')"
+es caelestia_usa_menu "1 2 0" "$(grep -c 'rofi/menu.sh bitwarden' "$ROOT/caelestia/hypr-user.lua") $(grep -cE 'rofi/menu.sh.*(bitwarden|proyectos)' "$ROOT/caelestia/shell.json") $(cat "$ROOT"/caelestia/{hypr-user.lua,shell.json} | grep -cE '(bitwarden|proyectos)\.sh')"
 
 exit $fails

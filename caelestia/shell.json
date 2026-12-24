@@ -19,7 +19,7 @@
         "command": [
           "sh",
           "-c",
-          "exec \"${DOTFILES:-$HOME/Documentos/repos/dotfiles}/hypr/comun/rofi/menu.sh\" bitwarden"
+          "exec \"${ESCRITORIO:-$HOME/Documentos/repos/hyprd4n}/comun/rofi/menu.sh\" bitwarden"
         ]
       },
       {
@@ -29,7 +29,7 @@
         "command": [
           "sh",
           "-c",
-          "exec \"${DOTFILES:-$HOME/Documentos/repos/dotfiles}/hypr/comun/rofi/menu.sh\" proyectos"
+          "exec \"${ESCRITORIO:-$HOME/Documentos/repos/hyprd4n}/comun/rofi/menu.sh\" proyectos"
         ]
       },
       {

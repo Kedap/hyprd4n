@@ -14,9 +14,9 @@ es() { # nombre esperado obtenido
 }
 mkdir -p "$TMP/bin" "$TMP/home"
 CACHE="$TMP/home/.cache/hypr-shell"
-IDLE="$ROOT/hypr/shell/hypridle.conf"
+IDLE="$ROOT/shell/hypridle.conf"
 
-for c in config bloqueo; do HOME="$TMP/home" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/$c.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; done
+for c in config bloqueo; do HOME="$TMP/home" matugen color hex '#7173ac' --config "$ROOT/shell/matugen/$c.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; done
 for f in mako.conf hyprlock.conf; do
   es "$f:sin_marcas" "si 0" "$([ -s "$CACHE/$f" ] && echo si) $(grep -c '{{' "$CACHE/$f" 2>/dev/null)"
 done
@@ -29,7 +29,7 @@ es hyprlock_muestra_el_estado 1 "$(grep -c 'cmd\[update:5000\] .*/bloqueo-info.s
 es iconos_del_estado "Google Sans Flex, CaskaydiaCove Nerd Font Propo" "$(awk -F' = ' '/bloqueo-info.sh/{estado=1} estado && /font_family/{print $2; exit}' "$CACHE/hyprlock.conf")"
 teclado() { # DISTRIBUCIÓN MAYÚS → las dos líneas
   printf '#!/bin/sh\necho '"'"'{"keyboards":[{"main":false,"capsLock":%s,"active_keymap":"x"},{"main":true,"capsLock":false,"active_keymap":"%s"}]}'"'"'\n' "$2" "$1" >"$TMP/bin/hyprctl"; chmod +x "$TMP/bin/hyprctl"
-  PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/teclado.sh" | paste -sd'|'
+  PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/teclado.sh" | paste -sd'|'
 }
 es teclado_dvorak "false|Dvorak latino" "$(teclado 'Spanish (Latin American, Dvorak)' false)"
 es teclado_trabajo "false|Dvorak español" "$(teclado 'Spanish (Dvorak)' false)"
@@ -45,7 +45,7 @@ es no_suspende_solo 0 "$(grep -c 'systemctl suspend' "$IDLE")"
 printf '#!/bin/bash\necho "hyprlock $*" >>"$TMP/log"; echo "$FORMA" >"$TMP/forma"\n' >"$TMP/bin/hyprlock"
 printf '#!/bin/bash\n[ -n "$YA" ]\n' >"$TMP/bin/pidof"
 chmod +x "$TMP/bin/"*
-bloquear() { : >"$TMP/log"; XDG_RUNTIME_DIR="$TMP" HOME="$TMP/$1" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; cat "$TMP/log"; }
+bloquear() { : >"$TMP/log"; XDG_RUNTIME_DIR="$TMP" HOME="$TMP/$1" PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/bloquear.sh"; cat "$TMP/log"; }
 es bloquea_con_su_config "hyprlock --config $CACHE/hyprlock.conf" "$(bloquear home 2>&1)"
 es forma_de_los_puntos 1 "$(wc -m <"$TMP/forma" | awk '{print $1 - 1}')"
 es formas_sin_repetir 0 "$(for _ in {1..25}; do bloquear home >/dev/null; cat "$TMP/forma"; done | uniq -d | wc -l)"
@@ -62,7 +62,7 @@ qs 'exit 0'; es lab_salir_sin_desbloquear_usa_hyprlock "quickshell hyprlock" "$(
 qs 'exit 255'; es lab_no_carga_usa_hyprlock "quickshell hyprlock" "$(bloquear home 2>&1 | cut -d' ' -f1 | xargs)"
 qs 'kill -SEGV $$'; es lab_caida_usa_hyprlock "quickshell hyprlock" "$(bloquear home 2>/dev/null | cut -d' ' -f1 | xargs)"
 qs 'sleep 1; exit 42'; bloquear home >/dev/null 2>&1 & sleep .4
-XDG_RUNTIME_DIR="$TMP" HOME="$TMP/home" PATH="$TMP/bin:$PATH" "$ROOT/hypr/shell/bin/bloquear.sh"; wait
+XDG_RUNTIME_DIR="$TMP" HOME="$TMP/home" PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/bloquear.sh"; wait
 es lab_no_bloquea_dos_veces 1 "$(grep -c . "$TMP/log")"
 rm "$TMP/bin/quickshell"; es lab_sin_quickshell "hyprlock" "$(QUICKSHELL=no-existe bloquear home 2>&1 | cut -d' ' -f1)"
 export HYPR_PERFIL=lite; qs 'exit 42'; es lite_quickshell_si_lo_hay "quickshell" "$(bloquear home 2>&1 | cut -d' ' -f1)"

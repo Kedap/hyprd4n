@@ -1,10 +1,10 @@
--- Pruebas del núcleo del lab (hypr/shell/) con un hl simulado.
--- Uso: lua tests/hypr-lab.test.lua
+-- Pruebas del núcleo del lab (shell/) con un hl simulado.
+-- Uso: lua tests/lab.test.lua
 local raiz = io.popen("cd '" .. (arg[0]:match("^(.*)/tests/[^/]+$") or ".") .. "' && pwd"):read("l")
 local tmp = io.popen("mktemp -d"):read("l")
-package.path = raiz .. "/hypr/shell/?.lua;" .. raiz .. "/hypr/comun/?.lua;" .. package.path
+package.path = raiz .. "/shell/?.lua;" .. raiz .. "/comun/?.lua;" .. package.path
 
-local entorno = { DOTFILES = raiz, HOME = tmp }
+local entorno = { ESCRITORIO = raiz, HOME = tmp }
 local getenv = os.getenv
 os.getenv = function(k) -- luacheck: ignore
     if entorno[k] ~= nil then return entorno[k] end
@@ -64,7 +64,7 @@ end
 local function cargar(perfil)
     simular()
     for _, m in ipairs({ "nucleo", "especiales", "atajos", "teclado" }) do package.loaded[m] = nil end
-    dofile(raiz .. "/hypr/shell/" .. perfil .. ".lua")
+    dofile(raiz .. "/shell/" .. perfil .. ".lua")
 end
 local function cargar_lab() cargar("lab") end
 
@@ -83,7 +83,7 @@ function pruebas.lite_ligera()
     assert(r.env.PATH == "/usr/bin:" .. tmp .. "/.local/bin")
     entorno.PATH = nil
     assert(r.env.HYPR_PERFIL == "lite", "perfil: " .. tostring(r.env.HYPR_PERFIL))
-    assert(r.env.KITTY_CONFIG_DIRECTORY == raiz .. "/hypr/shell/kitty")
+    assert(r.env.KITTY_CONFIG_DIRECTORY == raiz .. "/shell/kitty")
     assert(r.env.XCURSOR_THEME == "Bibata-Modern-Ice")
     for _, nombre in ipairs({"by-tech-usb-gaming-keyboard", "input-remapper-keyboard"}) do
         local d = r.dispositivos[nombre]
@@ -241,7 +241,7 @@ function pruebas.teclas_sin_shift()
 end
 
 function pruebas.launcher_coincide()
-    local vars = dofile(raiz .. "/hypr/caelestia/hypr-vars.lua")
+    local vars = dofile(raiz .. "/caelestia/hypr-vars.lua")
     assert(norm(vars.kbLauncher) == norm(require("atajos").tecla("lanzador")))
 end
 
@@ -272,7 +272,7 @@ end
 
 function pruebas.whatsapp_aislado()
     escribir(tmp .. "/bin/librewolf", '#!/bin/sh\necho "$MOZ_APP_REMOTINGNAME" "$@" >"' .. tmp .. '/args"\n')
-    os.execute(("chmod +x '%s/bin/librewolf'; HOME='%s' XDG_DATA_HOME= PATH=\"%s/bin:$PATH\" '%s/hypr/shell/bin/whatsapp.sh'"):format(tmp, tmp, tmp, raiz))
+    os.execute(("chmod +x '%s/bin/librewolf'; HOME='%s' XDG_DATA_HOME= PATH=\"%s/bin:$PATH\" '%s/shell/bin/whatsapp.sh'"):format(tmp, tmp, tmp, raiz))
     local perfil = tmp .. "/.local/share/whatsapp-web"
     local args = io.open(tmp .. "/args"):read("a")
     for _, x in ipairs({ "whatsapp ", "--profile " .. perfil, "--name whatsapp", "https://web.whatsapp.com" }) do

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de home/.local/bin/tmux-agent en un servidor tmux aislado.
+# Pruebas de bin/tmux-agent en un servidor tmux aislado.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-AGENT="$ROOT/home/.local/bin/tmux-agent"
+AGENT="$ROOT/bin/tmux-agent"
 TMP=$(mktemp -d)
 # Los comandos de prueba necesitan que el shell de tmux ejecute directamente
 # los procesos de muestra para que pane_current_command refleje sus nombres.

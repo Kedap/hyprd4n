@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Selector de Bitwarden: rbw + rofi-rbw. Enter o clic copia la contraseña.
-# El correo y el servidor van solo en la config local de rbw (ver hypr/README.md).
+# El correo y el servidor van solo en la config local de rbw (ver README.md).
 set -euo pipefail
 AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 

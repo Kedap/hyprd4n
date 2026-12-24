@@ -1,12 +1,12 @@
 -- Special workspaces con sus apps, y workspaces en grupos de diez.
-local DOTFILES = os.getenv("DOTFILES") or (os.getenv("HOME") .. "/Documentos/repos/dotfiles")
+local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
 local M = {}
 
 -- "clase" va en minúsculas y vale como expresión de Hyprland y como patrón de Lua.
 M.apps = {
     comunicacion = {
         { clase = "thunderbird", comando = "thunderbird" },
-        { clase = "whatsapp", comando = DOTFILES .. "/hypr/shell/bin/whatsapp.sh" },
+        { clase = "whatsapp", comando = ESCRITORIO .. "/shell/bin/whatsapp.sh" },
     },
     musica = {
         { clase = "youtube[ -]music", comando = "pear-desktop" },

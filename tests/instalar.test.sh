@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/caelestia/instalar.sh con un HOME temporal.
+# Pruebas de caelestia/instalar.sh con un HOME temporal.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-INSTALAR="$ROOT/hypr/caelestia/instalar.sh"
+INSTALAR="$ROOT/caelestia/instalar.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -16,12 +16,12 @@ H="$TMP/vacio"; mkdir -p "$H"
 "$INSTALAR" --home "$H" >/dev/null
 bien=1
 for a in "${ARCHIVOS[@]}"; do
-  [ "$(readlink "$(destino "$H" "$a")")" = "$ROOT/hypr/caelestia/$a" ] || bien=0
+  [ "$(readlink "$(destino "$H" "$a")")" = "$ROOT/caelestia/$a" ] || bien=0
 done
 [ $bien = 1 ] && ok instala_symlinks || fail instala_symlinks
 
-# especiales_como_en_el_lab: caelestia abre las mismas apps que hypr/shell/especiales.lua
-abre() { jq -r ".toggles.$1 | to_entries[] | select(.value.enable) | .value.command | join(\" \")" "$ROOT/hypr/caelestia/cli.json" 2>/dev/null | xargs; }
+# especiales_como_en_el_lab: caelestia abre las mismas apps que shell/especiales.lua
+abre() { jq -r ".toggles.$1 | to_entries[] | select(.value.enable) | .value.command | join(\" \")" "$ROOT/caelestia/cli.json" 2>/dev/null | xargs; }
 case "$(abre communication)|$(abre music)" in
   *thunderbird*) fail "especiales_como_en_el_lab (Thunderbird solo va en la lite)" ;;
   *whatsapp.sh*'|pear-desktop') ok especiales_como_en_el_lab ;;

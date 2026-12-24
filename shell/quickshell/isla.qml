@@ -1,7 +1,7 @@
 //@ pragma IconTheme Tela-dark
 // Isla del lab: reloj y canción que se transforman en notificación, panel
 // multimedia, historial o volumen y brillo. Es también el servidor de notificaciones.
-// Órdenes: quickshell -p hypr/shell/quickshell/isla.qml ipc call isla borrar|historial|media|controles|silencio
+// Órdenes: quickshell -p shell/quickshell/isla.qml ipc call isla borrar|historial|media|controles|silencio
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland

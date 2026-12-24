@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/shell/bin/brillo.sh (con brightnessctl, ddcutil y hyprctl simulados).
+# Pruebas de shell/bin/brillo.sh (con brightnessctl, ddcutil y hyprctl simulados).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
 export TMP
@@ -38,7 +38,7 @@ F
 printf '#!/bin/bash\necho "$*" >>"$TMP/avisos"; echo 7\n' >"$TMP/bin/notify-send"
 printf '#!/bin/bash\n[ -n "$ISLA" ] || exit 1\necho "${*:3}" >>"$TMP/isla"\n' >"$TMP/bin/quickshell"
 chmod +x "$TMP/bin/"*
-brillo() { rm -f "$TMP"/{avisos,ddc,isla}; touch "$TMP"/{avisos,ddc,isla}; XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 10 "$ROOT/hypr/shell/bin/brillo.sh" "$@" 2>/dev/null; rc=$?; }
+brillo() { rm -f "$TMP"/{avisos,ddc,isla}; touch "$TMP"/{avisos,ddc,isla}; XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 10 "$ROOT/shell/bin/brillo.sh" "$@" 2>/dev/null; rc=$?; }
 crudo() { cat "$TMP/laptop"; }
 echo 4 >"$TMP/bus"; echo 100 >"$TMP/externa"; echo 5000 >"$TMP/laptop"
 export FOCO=eDP-1 ISLA= MAX=10000

@@ -5,7 +5,7 @@
 SHELL_DIR=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 cache="$HOME/.cache/hypr-shell"
 opcion="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-shell/isla"
-export DOTFILES="${DOTFILES:-$(cd "$SHELL_DIR/../.." && pwd)}"
+export ESCRITORIO="${ESCRITORIO:-$(cd "$SHELL_DIR/.." && pwd)}"
 
 lanzar() { # PROGRAMA ARGS...
   if command -v "$1" >/dev/null; then

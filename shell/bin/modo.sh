@@ -8,7 +8,7 @@
 # Terminan solos al cerrar la sesión: systemd-inhibit vive mientras viva Hyprland.
 yo=$(readlink -f "$0")
 aqui=$(dirname "$yo")
-agente="$aqui/../../../home/.local/bin/tmux-agent"
+agente="$aqui/../../bin/tmux-agent"
 run=${XDG_RUNTIME_DIR:-/tmp}
 sesion=${HYPRLAND_INSTANCE_SIGNATURE:-}
 estado="$run/hypr-modo-$sesion"

@@ -161,7 +161,7 @@ panel() {
 # sesión con el foco (si estás en otra aplicación, no cuenta).
 is_viewing() {
   local pane="$1" session
-  # En la mochila la terminal conserva el foco con la tapa cerrada (hypr/shell/bin/modo.sh)
+  # En la mochila la terminal conserva el foco con la tapa cerrada (shell/bin/modo.sh)
   grep -qs ' mochila$' "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr-modo-* && return 1
   [ "$(tmux display -p -t "$pane" '#{&&:#{pane_active},#{window_active}}')" = 1 ] || return 1
   session=$(tmux display -p -t "$pane" '#{session_id}')

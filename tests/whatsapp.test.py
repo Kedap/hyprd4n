@@ -10,7 +10,7 @@ import tempfile
 import types
 
 sys.dont_write_bytecode = True  # sin __pycache__ junto a los guiones
-RUTA = pathlib.Path(__file__).parent.parent / "hypr/shell/bin/chat-whatsapp.py"
+RUTA = pathlib.Path(__file__).parent.parent / "shell/bin/chat-whatsapp.py"
 spec = importlib.util.spec_from_file_location("chat_whatsapp", RUTA)
 
 

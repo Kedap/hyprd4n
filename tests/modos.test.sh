@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pruebas de los modos de rofi (con rofi y los programas de escritorio simulados).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-M="$ROOT/hypr/comun/rofi"
+M="$ROOT/comun/rofi"
 unset HYPR_PERFIL # la sesión del lab lo define
 export QUICKSHELL=no-existe # nunca el bloqueo real en la pantalla de quien prueba
 TMP=$(mktemp -d)

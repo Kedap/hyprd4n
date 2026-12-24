@@ -1,6 +1,10 @@
-# Hyprland: tres perfiles
+# hyprd4n
 
-Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
+Mi escritorio de Hyprland: barra, isla, avisos, menús de rofi, bloqueo y colores sacados
+del fondo. Lo comparten tres perfiles, con las mismas teclas en todos los equipos.
+
+Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`. Los documentos de
+`docs/` son de cuando vivía en [dotfiles](https://github.com/Kedap/dotfiles) y usan aquellas rutas (`hypr/…`).
 
 | Perfil | Dónde | Qué es |
 | --- | --- | --- |
@@ -11,19 +15,20 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`.
 - `comun/`: lo compartido por los tres perfiles (tabla de atajos `atajos.lua`, `teclado.lua`, rofi, wallpaper).
 - `shell/`: el escritorio del lab y la lite (Hyprland, barra, notificaciones, bloqueo, colores).
 - `sesiones/`: las entradas del lab y la lite para la pantalla de inicio.
+- `bin/`: `tmux-agent` (estado de los agentes y avisos al teléfono) y `mochila-mode`.
 - `caelestia/`: `hypr-user.lua`, `hypr-vars.lua`, `shell.json` y `cli.json` (qué abren comunicación y música), que caelestia lee desde `~/.config/caelestia/`.
 
-Los scripts y `hypr-user.lua` buscan el repo en `$DOTFILES`; si no está definida,
-en `~/Documentos/repos/dotfiles`.
+Los scripts y `hypr-user.lua` buscan el repo en `$ESCRITORIO`; si no está definida,
+en `~/Documentos/repos/hyprd4n`.
 
 ## Instalar el perfil caelestia
 
 ```sh
-hypr/caelestia/instalar.sh
+caelestia/instalar.sh
 hyprctl reload && hyprctl configerrors
 ```
 
-El instalador enlaza los tres archivos en `~/.config/caelestia/`. Si ya había un
+El instalador enlaza los cuatro archivos en `~/.config/caelestia/`. Si ya había un
 archivo real, lo renombra a `<archivo>.respaldo-FECHA`. Correrlo otra vez no
 cambia nada.
 
@@ -140,7 +145,7 @@ fantasma en los ocupados y bolita en los vacíos.
 ## Volver atrás
 
 ```sh
-hypr/caelestia/instalar.sh --deshacer
+caelestia/instalar.sh --deshacer
 hyprctl reload
 ```
 
@@ -154,16 +159,16 @@ vuelves a la sesión de antes desde la pantalla de inicio.
 ### Instalar
 
 ```sh
-git clone https://github.com/Kedap/dotfiles ~/Documentos/repos/dotfiles
-cd ~/Documentos/repos/dotfiles
-hypr/shell/instalar.sh lite   # o lab
+git clone https://github.com/Kedap/hyprd4n ~/Documentos/repos/hyprd4n
+cd ~/Documentos/repos/hyprd4n
+shell/instalar.sh lite   # o lab
 ```
 
 El instalador añade los paquetes y las fuentes Google Sans Flex y CaskaydiaCove Nerd Font.
 Verifica la configuración Lua antes de registrar la sesión. En GDM, cierra sesión,
 selecciona tu usuario y abre el engrane para elegir **Hyprland (lite)**. La opción
 **Hyprland** sigue usando tu configuración habitual. Conserva el repositorio en
-su ruta porque la entrada carga `hypr/shell/lite.lua` directamente.
+su ruta porque la entrada carga `shell/lite.lua` directamente.
 
 Para quitar solo la entrada lite, ejecuta
 `sudo rm /usr/local/share/wayland-sessions/hyprland-lite.desktop`.
@@ -176,8 +181,8 @@ Para quitar solo la entrada lite, ejecuta
   `qt6-m3shapes` (solo en AUR; sin él bloquea hyprlock).
 - **Bitwarden:** `rbw config set email …` y `rbw config set base_url …`, y después
   `rbw login`. Esos datos no van en el repo.
-- **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Si falta
-  `~/Wallpapers`, se usan las carpetas de `wallpapers/` del repositorio.
+- **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Sin ellos
+  queda un color liso. Hay una colección en `wallpapers/` de [dotfiles](https://github.com/Kedap/dotfiles).
 
 ### PC del trabajo
 
@@ -200,8 +205,10 @@ La capa de `<>` y AltGr (flechas, paréntesis, Esc) es de input-remapper:
 
 ```sh
 sudo dnf install input-remapper && sudo systemctl enable --now input-remapper
-mkdir -p ~/.config && ln -s "$PWD/input-remapper" ~/.config/input-remapper-2
+mkdir -p ~/.config && ln -s ~/Documentos/repos/dotfiles/input-remapper ~/.config/input-remapper-2
 ```
+
+Esos presets están en [dotfiles](https://github.com/Kedap/dotfiles), no en este repo.
 
 El preset `superTeclas` se carga solo al entrar, en el teclado integrado y en el USB.
 Con Vial no hace falta instalarlo.
@@ -270,7 +277,7 @@ sudo systemctl enable --now sshd tailscaled
 # El punto de acceso del teléfono: que se conecte solo y no duerma el wifi
 nmcli connection modify NOMBRE connection.autoconnect yes connection.autoconnect-priority 10 802-11-wireless.powersave 2
 # Los hooks de los agentes usan esta ruta
-mkdir -p ~/.local/bin && ln -sf "$PWD/home/.local/bin/tmux-agent" ~/.local/bin/tmux-agent
+mkdir -p ~/.local/bin && ln -sf "$PWD/bin/tmux-agent" ~/.local/bin/tmux-agent
 # Avisos: elige un tema largo e imposible de adivinar; quien lo sepa puede leerlos
 mkdir -p ~/.config/tmux-agent
 echo "url = \"https://ntfy.sh/agentes-$(head -c 15 /dev/urandom | base32 | tr A-Z a-z)\"" > ~/.config/tmux-agent/ntfy.curl
@@ -284,10 +291,10 @@ suscríbete al mismo tema; en Android basta con escanear este código:
 sed -n 's/^url = "https\(.*\)"$/ntfy\1/p' ~/.config/tmux-agent/ntfy.curl | tr -d '\n' | qrencode -t ansiutf8
 ```
 
- `hypr/shell/bin/modo.sh revisar`
+ `shell/bin/modo.sh revisar`
 lo prueba todo sin activar nada.
 
-`mochila-mode on 30` (`home/.local/bin/`) es aparte: ignora la tapa durante unos minutos y
+`mochila-mode on 30` (`bin/`) es aparte: ignora la tapa durante unos minutos y
 funciona sin escritorio, pero no bloquea, no vigila batería ni temperatura, y no avisa si la
 terminal del agente tiene el foco.
 

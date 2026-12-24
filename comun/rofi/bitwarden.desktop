@@ -2,6 +2,6 @@
 Type=Application
 Name=Bitwarden
 Comment=Abrir la bóveda de contraseñas (Meta+B)
-Exec=@REPO@/hypr/comun/rofi/menu.sh bitwarden
+Exec=@REPO@/comun/rofi/menu.sh bitwarden
 Icon=dialog-password
 Categories=Utility;

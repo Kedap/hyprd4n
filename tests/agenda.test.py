@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Pruebas de hypr/comun/rofi/agenda.py. Uso: python3 tests/hypr-agenda.test.py"""
+"""Pruebas de comun/rofi/agenda.py. Uso: python3 tests/agenda.test.py"""
 import datetime as dt
 import importlib.util
 import pathlib
 import sys
 
-ruta = pathlib.Path(__file__).resolve().parent.parent / "hypr/comun/rofi/agenda.py"
+ruta = pathlib.Path(__file__).resolve().parent.parent / "comun/rofi/agenda.py"
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("agenda", ruta)
 agenda = importlib.util.module_from_spec(spec)

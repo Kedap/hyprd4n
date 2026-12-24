@@ -26,7 +26,7 @@ PanelWindow {
         const a = conAviso ? raiz.aviso.actions : [];
         return a.find(x => x.identifier === "default") ?? (a.length === 1 ? a[0] : null);
     }
-    readonly property bool agente: accion?.identifier === "go" // home/.local/bin/tmux-agent
+    readonly property bool agente: accion?.identifier === "go" // bin/tmux-agent
     readonly property bool critica: conAviso && raiz.aviso.urgency === 2 && !agente // rojo: solo lo grave
 
     anchors.top: true

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/comun/rofi/colores.sh (scheme.json de caelestia → rasi).
+# Pruebas de comun/rofi/colores.sh (scheme.json de caelestia → rasi).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-COLORES="$ROOT/hypr/comun/rofi/colores.sh"
+COLORES="$ROOT/comun/rofi/colores.sh"
 FIXTURE="$ROOT/tests/fixtures/caelestia-scheme.json"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -19,11 +19,11 @@ done
 [ $bien = 1 ] && ok genera_colores || fail genera_colores
 
 # fila_elegida_se_lee: en cada modo, el texto elegido contrasta 4.5:1 con su fondo (caelestia y lab)
-HOME="$TMP/h" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1
+HOME="$TMP/h" matugen color hex '#7173ac' --config "$ROOT/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1
 "$COLORES" "$TMP/h/.cache/hypr-shell/esquema.json" "$TMP/lab.rasi"
 for colores in "$TMP/sub/c.rasi" "$TMP/lab.rasi"; do
   for tema in base bitwarden; do
-    python3 - "$colores" "$ROOT/hypr/comun/rofi/$tema.rasi" <<'P' && ok "fila_elegida_se_lee ($tema)" || fail "fila_elegida_se_lee ($tema)"
+    python3 - "$colores" "$ROOT/comun/rofi/$tema.rasi" <<'P' && ok "fila_elegida_se_lee ($tema)" || fail "fila_elegida_se_lee ($tema)"
 import re, sys
 c = dict(re.findall(r"([\w-]+): (#\w{6});", open(sys.argv[1]).read()))
 t = dict(re.findall(r"([\w-]+): @([\w-]+);", open(sys.argv[2]).read()))

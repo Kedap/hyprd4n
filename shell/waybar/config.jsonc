@@ -1,5 +1,5 @@
 // Barra del lab y la lite. Los colores y el estilo salen de matugen/waybar.css.
-// DOTFILES lo pone nucleo.lua.
+// ESCRITORIO lo pone nucleo.lua.
 {
   "layer": "top",
   "position": "top",
@@ -13,7 +13,7 @@
   "custom/distro": {
     "format": " ",
     "tooltip": false,
-    "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh apps"
+    "on-click": "$ESCRITORIO/comun/rofi/menu.sh apps"
   },
 
   // Los dibujos (iconos/) los pone waybar.css según el estado. Pac-Man es donde estás; los fantasmas, workspaces con ventanas; las bolitas, vacíos.
@@ -35,7 +35,7 @@
   "clock": {
     "format": "<b>{0:%H:%M}</b>  {0:L%a %d %b}",
     "tooltip-format": "<tt>{calendar}</tt>",
-    "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh notificaciones"
+    "on-click": "$ESCRITORIO/comun/rofi/menu.sh notificaciones"
   },
 
   // Más ancho asomaría por detrás de la notificación
@@ -47,7 +47,7 @@
     "title-len": 24,
     "dynamic-len": 26,
     "tooltip": false,
-    "on-click": "$DOTFILES/hypr/comun/rofi/menu.sh media",
+    "on-click": "$ESCRITORIO/comun/rofi/menu.sh media",
     "on-click-middle": "playerctl play-pause"
   },
 
@@ -56,35 +56,35 @@
 
   // Sale solo mientras se graba la pantalla
   "custom/grabacion": {
-    "exec": "$DOTFILES/hypr/comun/rofi/captura.sh estado",
+    "exec": "$ESCRITORIO/comun/rofi/captura.sh estado",
     "return-type": "json",
     "interval": 10,
     "signal": 10,
-    "on-click": "$DOTFILES/hypr/comun/rofi/captura.sh detener"
+    "on-click": "$ESCRITORIO/comun/rofi/captura.sh detener"
   },
 
   // Despierto: sale solo mientras está activo
   "custom/modo": {
-    "exec": "$DOTFILES/hypr/shell/bin/modo.sh",
+    "exec": "$ESCRITORIO/shell/bin/modo.sh",
     "return-type": "json",
     "interval": 60,
     "signal": 9,
-    "on-click": "$DOTFILES/hypr/shell/bin/modo.sh no"
+    "on-click": "$ESCRITORIO/shell/bin/modo.sh no"
   },
 
   "custom/agentes": {
-    "exec": "$DOTFILES/hypr/shell/bin/agentes.sh",
+    "exec": "$ESCRITORIO/shell/bin/agentes.sh",
     "return-type": "json",
     "interval": 3,
-    "on-click": "$DOTFILES/hypr/shell/bin/agentes.sh ir"
+    "on-click": "$ESCRITORIO/shell/bin/agentes.sh ir"
   },
 
   "custom/boveda": {
-    "exec": "$DOTFILES/hypr/shell/bin/boveda.sh",
+    "exec": "$ESCRITORIO/shell/bin/boveda.sh",
     "return-type": "json",
     "interval": 10,
     "signal": 8,
-    "on-click": "$DOTFILES/hypr/shell/bin/boveda.sh bloquear"
+    "on-click": "$ESCRITORIO/shell/bin/boveda.sh bloquear"
   },
 
   "memory": {
@@ -97,8 +97,8 @@
   "custom/brillo": {
     "format": " ",
     "tooltip-format": "Brillo: usa la rueda",
-    "on-scroll-up": "$DOTFILES/hypr/shell/bin/brillo.sh sube",
-    "on-scroll-down": "$DOTFILES/hypr/shell/bin/brillo.sh baja"
+    "on-scroll-up": "$ESCRITORIO/shell/bin/brillo.sh sube",
+    "on-scroll-down": "$ESCRITORIO/shell/bin/brillo.sh baja"
   },
 
   "pulseaudio": {

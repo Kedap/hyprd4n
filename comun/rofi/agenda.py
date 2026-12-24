@@ -138,7 +138,7 @@ def ics(titulo, ini, fin, enlace, ahora):
     def texto(s):
         return re.sub(r"([\\;,])", r"\\\1", s)
 
-    lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//dotfiles//agenda//ES", "BEGIN:VEVENT",
+    lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//hyprd4n//agenda//ES", "BEGIN:VEVENT",
               f"UID:{uuid.uuid4()}", f"DTSTAMP:{utc(ahora)}", f"DTSTART:{utc(ini)}", f"DTEND:{utc(fin)}",
               f"SUMMARY:{texto(titulo)}"]
     if enlace:

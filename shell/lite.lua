@@ -1,6 +1,6 @@
--- Entrada del perfil lite: Hyprland --config .../hypr/shell/lite.lua
-local DOTFILES = os.getenv("DOTFILES") or (os.getenv("HOME") .. "/Documentos/repos/dotfiles")
-package.path = DOTFILES .. "/hypr/shell/?.lua;" .. DOTFILES .. "/hypr/comun/?.lua;" .. package.path
+-- Entrada del perfil lite: Hyprland --config .../shell/lite.lua
+local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
+package.path = ESCRITORIO .. "/shell/?.lua;" .. ESCRITORIO .. "/comun/?.lua;" .. package.path
 
 require("nucleo")("lite")
 
@@ -12,6 +12,6 @@ for _, nombre in ipairs({
     hl.device({ name = nombre, kb_layout = "es", kb_variant = "dvorak" })
 end
 
-hl.env("KITTY_CONFIG_DIRECTORY", DOTFILES .. "/hypr/shell/kitty")
+hl.env("KITTY_CONFIG_DIRECTORY", ESCRITORIO .. "/shell/kitty")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.config({ cursor = { enable_hyprcursor = false } })

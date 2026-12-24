@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pruebas del modo Mochila. Todo lo que toca el equipo (bloqueo, energía, red) es falso.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-MODO="$ROOT/hypr/shell/bin/modo.sh"
+MODO="$ROOT/shell/bin/modo.sh"
 TMP=$(mktemp -d)
 export TMP
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT

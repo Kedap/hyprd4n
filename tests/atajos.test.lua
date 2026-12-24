@@ -1,7 +1,7 @@
--- Pruebas de hypr/comun/atajos.lua (y de que caelestia use las mismas teclas).
--- Uso: lua tests/hypr-atajos.test.lua
+-- Pruebas de comun/atajos.lua (y de que caelestia use las mismas teclas).
+-- Uso: lua tests/atajos.test.lua
 local raiz = arg[0]:match("^(.*)/tests/[^/]+$") or "."
-package.path = raiz .. "/hypr/comun/?.lua;" .. package.path
+package.path = raiz .. "/comun/?.lua;" .. package.path
 local atajos = require("atajos")
 
 local function norm(t) return (t:gsub("%s+", ""):lower()) end
@@ -25,7 +25,7 @@ local function test_aplicar_subconjunto()
     assert(recibidas["SUPER + B"] == "Y", "bitwarden no quedó en SUPER + B")
 end
 
-local function vars_caelestia() return dofile(raiz .. "/hypr/caelestia/hypr-vars.lua") end
+local function vars_caelestia() return dofile(raiz .. "/caelestia/hypr-vars.lua") end
 
 local function test_tecla()
     assert(atajos.tecla("comunicacion") == "SUPER + SHIFT + D")
@@ -44,7 +44,7 @@ end
 
 -- Caelestia registra estas acciones desde sus variables: deben usar la misma tecla.
 local function test_vars_caelestia_coinciden()
-    local vars = dofile(raiz .. "/hypr/caelestia/hypr-vars.lua")
+    local vars = dofile(raiz .. "/caelestia/hypr-vars.lua")
     for var, accion in pairs({
         kbCommunicationWs = "comunicacion",
         kbTodoWs = "todo",
@@ -72,7 +72,7 @@ local function test_atajos_siguen_a_cada_teclado()
         bind = function(tecla) teclas[tecla] = true end, on = nada, exec_cmd = nada,
         dsp = { exec_cmd = nada, focus = nada, window = { move = nada } },
     }
-    dofile(raiz .. "/hypr/caelestia/hypr-user.lua")
+    dofile(raiz .. "/caelestia/hypr-user.lua")
     _G.hl = nil
     assert(teclas["SUPER + G"], "caelestia no abre los chats de WhatsApp")
     assert(excepciones > 0, "esperaba teclados con distribución propia")

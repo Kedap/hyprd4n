@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/shell/bin/letras.sh (con curl simulado: no sale a la red).
+# Pruebas de shell/bin/letras.sh (con curl simulado: no sale a la red).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
 export TMP
@@ -21,7 +21,7 @@ if [ -n "$CODIGO" ]; then echo "$CODIGO"; elif [ -e "$TMP/$que" ]; then cp "$TMP
 F
 chmod +x "$TMP/bin/curl"
 export SIN_RED= CODIGO=
-letra() { : >"$TMP/log"; XDG_CACHE_HOME="$TMP/cache" PATH="$TMP/bin:$PATH" timeout 10 "$ROOT/hypr/shell/bin/letras.sh" "$@" 2>/dev/null | tr '\t\n' '>|'; rc=${PIPESTATUS[0]}; echo "$rc" >"$TMP/rc"; }
+letra() { : >"$TMP/log"; XDG_CACHE_HOME="$TMP/cache" PATH="$TMP/bin:$PATH" timeout 10 "$ROOT/shell/bin/letras.sh" "$@" 2>/dev/null | tr '\t\n' '>|'; rc=${PIPESTATUS[0]}; echo "$rc" >"$TMP/rc"; }
 nueva() { rm -rf "$TMP"/{cache,get,search}; }
 veces() { grep -c . "$TMP/log"; }
 

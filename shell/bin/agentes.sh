@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Módulo de la barra: agentes de tmux (Claude, Codex, pi) que esperan respuesta.
-# El estado lo escribe home/.local/bin/tmux-agent en cada pane.
+# El estado lo escribe bin/tmux-agent en cada pane.
 # Uso: agentes.sh       imprime el JSON del módulo; sin texto, la barra lo oculta
 #      agentes.sh ir    salta al agente que espera y enfoca la terminal
 if [ "${1:-}" = ir ]; then
-  "$(dirname "$(readlink -f "$0")")/../../../home/.local/bin/tmux-agent" next
+  "$(dirname "$(readlink -f "$0")")/../../bin/tmux-agent" next
   exec hyprctl dispatch 'hl.dsp.focus({ window = "class:^(kitty)$" })' >/dev/null
 fi
 

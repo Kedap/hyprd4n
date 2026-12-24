@@ -1,5 +1,5 @@
 -- Núcleo de los perfiles lab y lite: aspecto, teclado, atajos y reglas.
-local DOTFILES = os.getenv("DOTFILES") or (os.getenv("HOME") .. "/Documentos/repos/dotfiles")
+local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
 local CACHE = os.getenv("HOME") .. "/.cache/hypr-shell"
 local especiales = require("especiales")
 
@@ -85,7 +85,7 @@ notify-send "Navegador" "Falta Firefox Developer Edition"]]
 
 local function atajos(lite)
     local d, w = hl.dsp, hl.dsp.window
-    local function menu(modo) return d.exec_cmd(DOTFILES .. "/hypr/comun/rofi/menu.sh " .. modo) end
+    local function menu(modo) return d.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh " .. modo) end
     local function special(nombre) return function() especiales.alternar(nombre) end end
     local function tamano(x, y) return w.resize({ x = x, y = y, relative = true }) end
     local acciones = {
@@ -97,7 +97,7 @@ local function atajos(lite)
         emoji = menu("emoji"),
         captura = menu("captura"),
         sesion = menu("sesion"),
-        borrar_notificaciones = d.exec_cmd("pgrep -x mako && makoctl dismiss --all || quickshell -p " .. DOTFILES .. "/hypr/shell/quickshell/isla.qml ipc call isla borrar"),
+        borrar_notificaciones = d.exec_cmd("pgrep -x mako && makoctl dismiss --all || quickshell -p " .. ESCRITORIO .. "/shell/quickshell/isla.qml ipc call isla borrar"),
 
         cerrar = w.close(),
         pantalla_completa = w.fullscreen({ mode = "fullscreen" }),
@@ -133,8 +133,8 @@ local function atajos(lite)
         audio = d.exec_cmd("pavucontrol"),
 
         color = d.exec_cmd("hyprpicker -a"),
-        bloquear = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/bloquear.sh"),
-        suspender = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/modo.sh no; systemctl suspend"),
+        bloquear = d.exec_cmd(ESCRITORIO .. "/shell/bin/bloquear.sh"),
+        suspender = d.exec_cmd(ESCRITORIO .. "/shell/bin/modo.sh no; systemctl suspend"),
 
         media_pausa = d.exec_cmd("playerctl play-pause"),
         media_siguiente = d.exec_cmd("playerctl next"),
@@ -144,8 +144,8 @@ local function atajos(lite)
         volumen_baja = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-"),
         silencio = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
         microfono = d.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-        brillo_sube = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/brillo.sh sube"),
-        brillo_baja = d.exec_cmd(DOTFILES .. "/hypr/shell/bin/brillo.sh baja"),
+        brillo_sube = d.exec_cmd(ESCRITORIO .. "/shell/bin/brillo.sh sube"),
+        brillo_baja = d.exec_cmd(ESCRITORIO .. "/shell/bin/brillo.sh baja"),
     }
     for sufijo, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do
         acciones["foco_" .. sufijo] = d.focus({ direction = dir })
@@ -204,7 +204,7 @@ return function(perfil)
     local bin, path = os.getenv("HOME") .. "/.local/bin", os.getenv("PATH") or "/usr/local/bin:/usr/bin"
     if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then hl.env("PATH", path .. ":" .. bin) end
     hl.env("HYPR_PERFIL", perfil)
-    hl.env("DOTFILES", DOTFILES) -- las órdenes de la barra lo usan
+    hl.env("ESCRITORIO", ESCRITORIO) -- las órdenes de la barra lo usan
     hl.env("HYPR_ESQUEMA", CACHE .. "/esquema.json") -- colores de rofi (comun/rofi/comun.sh)
     hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
     hl.env("XDG_SESSION_TYPE", "wayland")
@@ -218,5 +218,5 @@ return function(perfil)
     teclado()
     atajos(perfil == "lite")
     reglas(perfil == "lite")
-    hl.on("hyprland.start", function() hl.exec_cmd(DOTFILES .. "/hypr/shell/bin/arranque.sh") end)
+    hl.on("hyprland.start", function() hl.exec_cmd(ESCRITORIO .. "/shell/bin/arranque.sh") end)
 end

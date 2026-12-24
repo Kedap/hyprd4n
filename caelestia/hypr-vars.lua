@@ -7,8 +7,8 @@ return {
     kbLauncher = "SUPER + H",
 
     -- Dvorak: Super+d/r/t/n quedan para moverse (hypr-user.lua), así que
-    -- estas cuatro se mueven. Deben coincidir con hypr/comun/atajos.lua
-    -- (lo comprueba tests/hypr-atajos.test.lua).
+    -- estas cuatro se mueven. Deben coincidir con comun/atajos.lua
+    -- (lo comprueba tests/atajos.test.lua).
     kbCommunicationWs = "SUPER + SHIFT + D",
     kbTodoWs          = "SUPER + SHIFT + R",
     kbTerminal        = "SUPER + Return",

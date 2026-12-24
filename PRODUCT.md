@@ -14,7 +14,7 @@ Three profiles (see docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-des
 
 ## Users
 
-A single user: the owner of these dotfiles, a developer who lives in the terminal (fish, tmux with an agents panel for Claude/Codex/pi, nixvim, yazi). Their workday mixes terminal, browser, WhatsApp, and pasting passwords from Bitwarden into apps outside the browser.
+A single user: the owner of this repo, a developer who lives in the terminal (fish, tmux with an agents panel for Claude/Codex/pi, nixvim, yazi). Their workday mixes terminal, browser, WhatsApp, and pasting passwords from Bitwarden into apps outside the browser.
 
 ## Product Purpose
 

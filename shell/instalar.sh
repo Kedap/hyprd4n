@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Instala el lab o la lite: paquetes, letras y la entrada para la pantalla de inicio.
 # No toca ~/.config/hypr: la sesión que ya tengas sigue ahí. Se puede repetir.
-# Uso: hypr/shell/instalar.sh lite|lab     (pide sudo; dnf o pacman confirman antes)
+# Uso: shell/instalar.sh lite|lab     (pide sudo; dnf o pacman confirman antes)
 set -euo pipefail
-repo=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 perfil=${1:-}
 case $perfil in lab | lite) ;; *) echo "uso: instalar.sh lite|lab" >&2; exit 2 ;; esac
 case $repo in *[[:space:]\|]*) echo "La ruta del repo no puede llevar espacios: $repo" >&2; exit 1 ;; esac
@@ -66,9 +66,12 @@ if ! fc-list : family | grep -F 'CaskaydiaCove Nerd Font Propo' >/dev/null ||
 fi
 fc-cache -f "$letras"
 
-DOTFILES="$repo" Hyprland --verify-config --config "$repo/hypr/shell/$perfil.lua"
-sed "s|@REPO@|$repo|g" "$repo/hypr/comun/rofi/bitwarden.desktop" |
+# La plantilla del bloqueo guarda la ruta: arranque.sh la vuelve a generar si falta
+rm -f "$HOME/.cache/hypr-shell/hyprlock.conf"
+
+ESCRITORIO="$repo" Hyprland --verify-config --config "$repo/shell/$perfil.lua"
+sed "s|@REPO@|$repo|g" "$repo/comun/rofi/bitwarden.desktop" |
   install -Dm644 /dev/stdin "${XDG_DATA_HOME:-$HOME/.local/share}/applications/hypr-bitwarden.desktop"
-sed "s|@REPO@|$repo|g" "$repo/hypr/sesiones/hyprland-$perfil.desktop" |
+sed "s|@REPO@|$repo|g" "$repo/sesiones/hyprland-$perfil.desktop" |
   sudo install -Dm644 /dev/stdin "/usr/local/share/wayland-sessions/hyprland-$perfil.desktop"
 echo "Listo. Cierra la sesión y elige «Hyprland ($perfil)»."

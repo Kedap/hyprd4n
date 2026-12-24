@@ -19,7 +19,7 @@ printf '#!/bin/sh\necho "hyprctl $*" >>"$TMP/log"\n' >"$TMP/bin/hyprctl"
 printf '#!/bin/sh\necho "pkill $*" >>"$TMP/log"\n' >"$TMP/bin/pkill"
 chmod +x "$TMP/bin/"*
 PATH="$TMP/bin:$PATH"
-BIN="$ROOT/hypr/shell/bin"
+BIN="$ROOT/shell/bin"
 unset TMUX_PANE
 
 # --- agentes ---
@@ -97,7 +97,7 @@ modo no; kill $falsa
 es config_valida ok "$(ROOT=$ROOT python3 - 2>&1 <<'PY'
 import json, os, re
 raiz = os.environ["ROOT"]
-texto = open(raiz + "/hypr/shell/waybar/config.jsonc").read()
+texto = open(raiz + "/shell/waybar/config.jsonc").read()
 c = json.loads(re.sub(r"(?m)^\s*//.*$", "", texto))
 ordenes = 0
 for lado in ("left", "center", "right"):
@@ -108,32 +108,32 @@ for m, v in c.items():
     if not isinstance(v, dict): continue
     for k, orden in v.items():
         if not (k.startswith("on-") or k == "exec"): continue
-        for ruta in re.findall(r"\$DOTFILES(/\S+)", orden):
+        for ruta in re.findall(r"\$ESCRITORIO(/\S+)", orden):
             assert os.access(raiz + ruta, os.X_OK), f"{m}.{k}: {ruta} no se puede ejecutar"
             ordenes += 1
 assert ordenes >= 5, ordenes
 assert "notificaciones" in c["clock"]["on-click"]
 # lo que la barra le pide a la isla tiene que existir
-isla = open(raiz + "/hypr/shell/quickshell/isla.qml").read()
-pedidos = re.findall(r"ipc call isla (\w+)", open(raiz + "/hypr/shell/waybar/config-isla.jsonc").read() + open(raiz + "/hypr/shell/bin/brillo.sh").read())
+isla = open(raiz + "/shell/quickshell/isla.qml").read()
+pedidos = re.findall(r"ipc call isla (\w+)", open(raiz + "/shell/waybar/config-isla.jsonc").read() + open(raiz + "/shell/bin/brillo.sh").read())
 assert set(pedidos) == {"controles", "brillo"} and all(f"function {p}(" in isla for p in pedidos), pedidos
-especiales = re.findall(r"^    (\w+) = \{", open(raiz + "/hypr/shell/especiales.lua").read(), re.M)
+especiales = re.findall(r"^    (\w+) = \{", open(raiz + "/shell/especiales.lua").read(), re.M)
 assert len(especiales) == 5, especiales
-css = open(raiz + "/hypr/shell/matugen/waybar.css").read()
+css = open(raiz + "/shell/matugen/waybar.css").read()
 # la isla (mako) solo puede tapar el reloj si el hueco lo deja Hyprland
-assert c["exclusive"] is False and "{ top = 61," in open(raiz + "/hypr/shell/nucleo.lua").read()
+assert c["exclusive"] is False and "{ top = 61," in open(raiz + "/shell/nucleo.lua").read()
 simbolos = c["hyprland/workspaces"]["format-icons"]
 for e in especiales: # "special" es también un estado de waybar: usa "default"
     assert simbolos.get(e if e != "special" else "default"), f"{e} no tiene icono"
 for icono in re.findall(r'url\("(iconos/[^"]+)"\)', css):
-    assert os.path.exists(f"{raiz}/hypr/shell/waybar/{icono}"), f"falta {icono}"
+    assert os.path.exists(f"{raiz}/shell/waybar/{icono}"), f"falta {icono}"
 print("ok")
 PY
 )"
-css=$(HOME="$TMP" matugen color hex '#7173ac' --config "$ROOT/hypr/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; cat "$TMP/.cache/hypr-shell/waybar.css" 2>/dev/null)
+css=$(HOME="$TMP" matugen color hex '#7173ac' --config "$ROOT/shell/matugen/config.toml" --type scheme-tonal-spot --mode dark >/dev/null 2>&1; cat "$TMP/.cache/hypr-shell/waybar.css" 2>/dev/null)
 es css_generado "1 0" "$(grep -c '@define-color primary #' <<<"$css") $(grep -c '{{' <<<"$css")"
 
-es css_valido_para_gtk "" "$(ln -s "$ROOT/hypr/shell/waybar/iconos" "$TMP/.cache/hypr-shell/iconos"; NO_AT_BRIDGE=1 python3 - "$TMP/.cache/hypr-shell/waybar.css" 2>&1 <<'PY'
+es css_valido_para_gtk "" "$(ln -s "$ROOT/shell/waybar/iconos" "$TMP/.cache/hypr-shell/iconos"; NO_AT_BRIDGE=1 python3 - "$TMP/.cache/hypr-shell/waybar.css" 2>&1 <<'PY'
 import sys, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
@@ -143,7 +143,7 @@ PY
 
 # Si comparten capa, la que arranca después tapa a la otra: el reloj sale cortado y no recibe clics.
 # La barra no puede bajar a "bottom": los menús de la bandeja se abrirían detrás de las ventanas.
-es menus_sobre_las_ventanas '  "layer": "top", 0' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/hypr/shell/waybar/config.jsonc") $(grep -cE '^  "layer"' "$ROOT/hypr/shell/waybar/config-isla.jsonc")"
-es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: tapada && .* \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/hypr/shell/quickshell/VentanaIsla.qml")"
+es menus_sobre_las_ventanas '  "layer": "top", 0' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/shell/waybar/config.jsonc") $(grep -cE '^  "layer"' "$ROOT/shell/waybar/config-isla.jsonc")"
+es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: tapada && .* \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/shell/quickshell/VentanaIsla.qml")"
 
 exit $fails

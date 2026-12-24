@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Pruebas de hypr/comun/rofi/bitwarden.sh (con rbw y rofi-rbw simulados).
+# Pruebas de comun/rofi/bitwarden.sh (con rbw y rofi-rbw simulados).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-BW="$ROOT/hypr/comun/rofi/bitwarden.sh"
+BW="$ROOT/comun/rofi/bitwarden.sh"
 TMP=$(mktemp -d)
 export TMP
 trap 'rm -rf "$TMP"' EXIT
@@ -48,7 +48,7 @@ grep -q 'rofi-rbw' "$TMP/notify.log" 2>/dev/null && ok error_selector_avisa || f
 printf '#!/bin/sh\ncat >"$TMP/filas"\nprintf "%%s\\n" "$@" >"$TMP/args"\nexit 12\n' >"$TMP/bin/rofi-real"
 chmod +x "$TMP/bin/rofi-real"
 printf '%s\n' '<b>Banco & Cía</b>  ana      Personal' '<b>Wifi <casa></b>                   ' '<b>GitHub</b>       ana-dev  Dev     ' |
-  ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/hypr/comun/rofi/filas/rofi" -dmenu -p x
+  ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/comun/rofi/filas/rofi" -dmenu -p x
 rc=$?
 printf '%s\0' $'<b>Banco &amp; Cía</b>\n<span size="small" alpha="70%">ana · Personal</span>' \
   $'<b>Wifi &lt;casa></b>' $'<b>GitHub</b>\n<span size="small" alpha="70%">ana-dev · Dev</span>' >"$TMP/esperado"
@@ -60,7 +60,7 @@ cmp "$TMP/esperado" "$TMP/filas" && ok filas_dos_lineas || fail filas_dos_lineas
 # usaría la contraseña de otra cuenta. El riel (20-25) también debe cancelar.
 filtro() { # código salida → "código [salida]" que ve rofi-rbw
   printf '#!/bin/sh\ncat >/dev/null\n[ -n "%s" ] && echo "%s"\nexit %s\n' "$2" "$2" "$1" >"$TMP/bin/rofi-real"
-  local s; s=$(echo '<b>x</b>' | RIEL="$TMP/riel" ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/hypr/comun/rofi/filas/rofi" -dmenu); echo "$? [$s]"
+  local s; s=$(echo '<b>x</b>' | RIEL="$TMP/riel" ROFI_REAL="$TMP/bin/rofi-real" "$ROOT/comun/rofi/filas/rofi" -dmenu); echo "$? [$s]"
 }
 bien=1
 for c in 0 10 11 12 13 14; do [ "$(filtro $c -1)" = "1 []" ] || { bien=0; echo "      código $c: $(filtro $c -1)"; }; done
