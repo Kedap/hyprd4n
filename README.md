@@ -487,3 +487,7 @@ vaciarla, borra el archivo. El primer arranque de WhatsApp puede tardar más de 
 
 [hyprghost](https://github.com/Kedap/hyprghost) abre un Hyprland oculto para probar
 menús y configuraciones sin tocar la sesión en uso.
+
+## Licencia
+
+[MIT](LICENSE). Los nombres de los emoji vienen de Unicode CLDR y conservan la suya (`comun/rofi/emoji.LICENSE`).
