@@ -5,7 +5,7 @@
 SHELL_DIR=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 cache="$HOME/.cache/hypr-shell"
 fondos="$HOME/Wallpapers"
-export ESCRITORIO="${ESCRITORIO:-$(cd "$SHELL_DIR/.." && pwd)}"
+ESCRITORIO=$(cd "$SHELL_DIR/.." && pwd); export ESCRITORIO
 
 lanzar() { # PROGRAMA ARGS...
   if command -v "$1" >/dev/null; then

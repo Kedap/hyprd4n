@@ -1,5 +1,5 @@
 -- Núcleo de los perfiles lab y lite: aspecto, teclado, atajos y reglas.
-local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
+local ESCRITORIO = debug.getinfo(1, "S").source:match("^@(.*)/shell/[^/]+$")
 local CACHE = os.getenv("HOME") .. "/.cache/hypr-shell"
 local especiales = require("especiales")
 

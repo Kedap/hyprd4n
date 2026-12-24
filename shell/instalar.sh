@@ -69,7 +69,7 @@ fc-cache -f "$letras"
 # La plantilla del bloqueo guarda la ruta: arranque.sh la vuelve a generar si falta
 rm -f "$HOME/.cache/hypr-shell/hyprlock.conf"
 
-ESCRITORIO="$repo" Hyprland --verify-config --config "$repo/shell/$perfil.lua"
+Hyprland --verify-config --config "$repo/shell/$perfil.lua"
 sed "s|@REPO@|$repo|g" "$repo/comun/rofi/bitwarden.desktop" |
   install -Dm644 /dev/stdin "${XDG_DATA_HOME:-$HOME/.local/share}/applications/hypr-bitwarden.desktop"
 sed "s|@REPO@|$repo|g" "$repo/sesiones/hyprland-$perfil.desktop" |

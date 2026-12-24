@@ -1,5 +1,5 @@
 -- Special workspaces con sus apps, y workspaces en grupos de diez.
-local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
+local ESCRITORIO = debug.getinfo(1, "S").source:match("^@(.*)/shell/[^/]+$")
 local M = {}
 
 -- "clase" va en minúsculas y vale como expresión de Hyprland y como patrón de Lua.

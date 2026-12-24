@@ -4,7 +4,7 @@ local raiz = io.popen("cd '" .. (arg[0]:match("^(.*)/tests/[^/]+$") or ".") .. "
 local tmp = io.popen("mktemp -d"):read("l")
 package.path = raiz .. "/shell/?.lua;" .. raiz .. "/comun/?.lua;" .. package.path
 
-local entorno = { ESCRITORIO = raiz, HOME = tmp }
+local entorno = { ESCRITORIO = "/otro", HOME = tmp } -- cada copia usa sus propios archivos
 local getenv = os.getenv
 os.getenv = function(k) -- luacheck: ignore
     if entorno[k] ~= nil then return entorno[k] end

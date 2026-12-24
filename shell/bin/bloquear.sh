@@ -3,7 +3,7 @@
 # peor aspecto, pero siempre bloquea.
 pidof hyprlock >/dev/null && exit 0
 
-export ESCRITORIO="${ESCRITORIO:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}" # para bloqueo-info.sh
+ESCRITORIO=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); export ESCRITORIO # para bloqueo-info.sh
 
 # Con Quickshell (solo gasta memoria mientras está bloqueada). Sale con 42 solo al desbloquear: si no carga, se cae
 # o lo cierran, Hyprland mantiene la pantalla cerrada y sigue hyprlock.

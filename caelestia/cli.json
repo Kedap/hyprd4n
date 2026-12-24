@@ -6,7 +6,7 @@
       "whatsapp": {
         "enable": true,
         "match": [{ "class": "whatsapp" }],
-        "command": ["sh", "-c", "exec \"${ESCRITORIO:-$HOME/Documentos/repos/hyprd4n}/shell/bin/whatsapp.sh\""],
+        "command": ["sh", "-c", "exec \"$(dirname \"$(readlink -f ~/.config/caelestia/cli.json)\")/../shell/bin/whatsapp.sh\""],
         "move": true
       }
     },

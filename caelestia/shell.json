@@ -19,7 +19,7 @@
         "command": [
           "sh",
           "-c",
-          "exec \"${ESCRITORIO:-$HOME/Documentos/repos/hyprd4n}/comun/rofi/menu.sh\" bitwarden"
+          "exec \"$(dirname \"$(readlink -f ~/.config/caelestia/shell.json)\")/../comun/rofi/menu.sh\" bitwarden"
         ]
       },
       {
@@ -29,7 +29,7 @@
         "command": [
           "sh",
           "-c",
-          "exec \"${ESCRITORIO:-$HOME/Documentos/repos/hyprd4n}/comun/rofi/menu.sh\" proyectos"
+          "exec \"$(dirname \"$(readlink -f ~/.config/caelestia/shell.json)\")/../comun/rofi/menu.sh\" proyectos"
         ]
       },
       {

@@ -1,7 +1,9 @@
 -- Config personal de Hyprland (se carga después de la de caelestia).
--- Versionado en $ESCRITORIO/caelestia/; ver README.md.
+-- Es un enlace a caelestia/ del repo; ver README.md.
 
-local ESCRITORIO = os.getenv("ESCRITORIO") or (os.getenv("HOME") .. "/Documentos/repos/hyprd4n")
+local enlace = io.popen("readlink -f '" .. debug.getinfo(1, "S").source:sub(2) .. "'")
+local ESCRITORIO = enlace:read("l"):match("^(.*)/caelestia/")
+enlace:close()
 package.path = ESCRITORIO .. "/comun/?.lua;" .. package.path
 
 require("teclado")

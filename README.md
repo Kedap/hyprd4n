@@ -1,10 +1,88 @@
+<div align="center">
+
 # hyprd4n
 
-Mi escritorio de Hyprland: barra, isla, avisos, menús de rofi, bloqueo y colores sacados
-del fondo. Lo comparten tres perfiles, con las mismas teclas en todos los equipos.
+**Un escritorio de Hyprland con alma de Pac-Man.**<br>
+Barra, isla, menús, avisos y bloqueo que toman los colores de tu fondo.
 
-Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`. Los documentos de
-`docs/` son de cuando vivía en [dotfiles](https://github.com/Kedap/dotfiles) y usan aquellas rutas (`hypr/…`).
+![Reproductor con carátula, onda y letra, sobre el escritorio](docs/img/musica.webp)
+
+[Qué trae](#qué-trae) · [Instalar](#instalar) · [Con tu agente](#que-lo-instale-tu-agente) · [Atajos](#teclado-y-atajos) · [Todo lo demás](#perfiles)
+
+</div>
+
+| | |
+| :---: | :---: |
+| ![Tres ventanas en mosaico bajo la barra](docs/img/ventanas.webp) | ![Pantalla de bloqueo con reloj, formas y reproductor](docs/img/bloqueo.webp) |
+| Pac-Man es donde estás; los fantasmas, donde tienes ventanas | Cada letra de la contraseña entra como una forma distinta |
+| ![Menú que completa la frase de una reunión](docs/img/agenda.webp) | ![Buscador de emoji en español](docs/img/emoji.webp) |
+| Una reunión se agenda rellenando una frase | Emoji en español, con o sin tildes |
+
+## Qué trae
+
+<img align="right" width="340" src="docs/img/isla.webp" alt="La isla: reproductor con letra y un aviso debajo">
+
+- **Isla**: el reloj se transforma en reproductor con letra sincronizada, avisos, volumen y brillo.
+- **Barra**: Pac-Man y los fantasmas marcan tus espacios de trabajo.
+- **Menús de rofi**: apps, proyectos, calculadora, emoji, Bitwarden, portapapeles, capturas, sesión, chats de WhatsApp y agenda.
+- **Material You**: cambias el fondo y cambian la barra, los menús, los bordes y el bloqueo.
+- **Agentes**: avisa cuando Claude Code, Codex o pi te esperan o terminan, también en el teléfono.
+- **Mochila**: la laptop sigue trabajando con la tapa cerrada, y se cuida de la batería y el calor.
+
+<br clear="right">
+
+![La misma barra con dos fondos distintos](docs/img/barra.webp)
+
+## Instalar
+
+Funciona en **Fedora** y en **Arch o derivadas**, con Hyprland 0.55 o posterior.
+
+> [!IMPORTANT]
+> Es mi configuración personal: viene con teclado **latam Dvorak** y mis apps. Antes de entrar,
+> cambia el teclado en `comun/teclado.lua`. [`AGENTS.md`](AGENTS.md) lista todo lo que conviene adaptar.
+
+### Todo
+
+```sh
+git clone https://github.com/Kedap/hyprd4n ~/Documentos/repos/hyprd4n
+cd ~/Documentos/repos/hyprd4n
+shell/instalar.sh lab    # o lite, más ligera
+```
+
+Añade una sesión aparte en la pantalla de inicio y no toca tu `~/.config/hypr`. Los detalles están en
+[Lab y lite](#lab-y-lite).
+
+### Solo unas partes
+
+Clona el repo, instala los programas de cada pieza y saca los colores de tu fondo, **que también lo cambia**:
+
+```sh
+shell/bin/fondo.sh ~/Imágenes/mi-fondo.jpg      # necesita matugen, swaybg e imagemagick
+export HYPR_ESQUEMA=~/.cache/hypr-shell/esquema.json HYPR_PERFIL=lab
+```
+
+Pon esas dos variables también en tu configuración de Hyprland.
+
+| Quieres | Orden | Necesita |
+| --- | --- | --- |
+| Los menús | `comun/rofi/menu.sh apps` (o [cualquier otro](#menús-de-rofi)) | `rofi`, `jq`, `python-gobject` y lo de cada menú |
+| La barra con isla | `shell/bin/isla.sh si` (cierra la barra y los avisos de esa sesión) | `waybar`, `quickshell` |
+| La barra sin isla | `shell/bin/isla.sh no` | `waybar`, `mako` |
+| El bloqueo | `shell/bin/bloquear.sh` | `hyprlock`; con las formas, `quickshell` y `qt6-m3shapes` |
+| Avisos de agentes en tmux | `bin/tmux-agent` ([preparación](#mochila)) | `tmux`; para verlos en la barra, la nuestra |
+| Extras para [caelestia](https://github.com/caelestia-dots/caelestia) | `caelestia/instalar.sh` | caelestia y `rofi` |
+
+### Que lo instale tu agente
+
+Dale esto a Claude Code, Codex o el que uses. [`AGENTS.md`](AGENTS.md) le dice qué preguntarte, qué
+adaptar y cómo comprobarlo:
+
+```text
+Instala hyprd4n (https://github.com/Kedap/hyprd4n) en mi equipo. Clónalo, lee su AGENTS.md y
+pregúntame si quiero todo o solo unas partes, qué teclado uso y qué apps, antes de cambiar nada.
+```
+
+## Perfiles
 
 | Perfil | Dónde | Qué es |
 | --- | --- | --- |
@@ -18,8 +96,10 @@ Diseño: `docs/superpowers/specs/2026-12-22-hyprland-tres-perfiles-design.md`. L
 - `bin/`: `tmux-agent` (estado de los agentes y avisos al teléfono) y `mochila-mode`.
 - `caelestia/`: `hypr-user.lua`, `hypr-vars.lua`, `shell.json` y `cli.json` (qué abren comunicación y música), que caelestia lee desde `~/.config/caelestia/`.
 
-Los scripts y `hypr-user.lua` buscan el repo en `$ESCRITORIO`; si no está definida,
-en `~/Documentos/repos/hyprd4n`.
+Cada copia usa sus propios archivos, así que puedes clonar el repo donde quieras (en una ruta sin espacios).
+
+El diseño y sus planes están en `docs/superpowers/`. Son de cuando vivía dentro de
+[dotfiles](https://github.com/Kedap/dotfiles) y usan aquellas rutas (`hypr/…`).
 
 ## Instalar el perfil caelestia
 
