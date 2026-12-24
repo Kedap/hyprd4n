@@ -88,6 +88,13 @@ def test_encuentra_las_dos_formas_de_fila():
         assert m.coincidencia(lateral(seccion("Chats"), fila("Ana"), buena), "ana lópez") is buena, forma
 
 
+def test_salta_el_contador_de_no_leidos():
+    nombre = div(div(span("Ana")))
+    celda = Nodo(R.TABLE_CELL, "div", div(span("1 mensaje no leído"), nombre), div(span("ayer")))
+    buena = Nodo(R.TABLE_ROW, "div", Nodo(R.TABLE_CELL, "div", div(celda)))
+    assert m.titulo(buena).txt == "Ana", m.titulo(buena).txt
+
+
 def test_ignora_los_emoji_del_nombre():
     buena = fila("Ana \ufffc")
     assert m.coincidencia(lateral(seccion("Chats"), buena), "ana") is buena

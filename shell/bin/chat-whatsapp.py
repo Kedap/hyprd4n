@@ -119,10 +119,12 @@ def celda_titulo(fila):
 
 
 def titulo(fila):
-    # Según el chat, el span está 2 o 4 niveles bajo su celda.
-    n = celda_titulo(fila)
+    # Según el chat, el span está 2 o 4 niveles bajo su celda. Sin leer, el contador
+    # ("1 mensaje no leído") va antes que el nombre: bajo la celda, el último hijo.
+    c = celda_titulo(fila)
+    n = c and c.get_child_count() and c[0]
     while n and n.get_attributes().get("tag") != "span":
-        n = n[0] if n.get_child_count() else None
+        n = n[n.get_child_count() - 1] if n.get_child_count() else None
     return n
 
 
