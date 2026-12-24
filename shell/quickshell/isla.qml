@@ -179,6 +179,15 @@ ShellRoot {
         }
     }
 
+    Connections { // Quickshell no sigue por su cuenta qué espacio especial está a la vista
+        target: Hyprland
+        function onRawEvent(evento: HyprlandEvent): void {
+            if (!["activespecial", "fullscreen", "closewindow", "movewindow"].includes(evento.name)) return;
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+        }
+    }
+
     IpcHandler {
         target: "isla"
         function borrar(): void { estado.historial = []; for (const n of [...estado.cola]) n.dismiss(); }

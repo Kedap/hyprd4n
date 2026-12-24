@@ -144,6 +144,7 @@ PY
 # Si comparten capa, la que arranca después tapa a la otra: el reloj sale cortado y no recibe clics.
 # La barra no puede bajar a "bottom": los menús de la bandeja se abrirían detrás de las ventanas.
 es menus_sobre_las_ventanas '  "layer": "top", 0' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/shell/waybar/config.jsonc") $(grep -cE '^  "layer"' "$ROOT/shell/waybar/config-isla.jsonc")"
-es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: tapada && .* \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/shell/quickshell/VentanaIsla.qml")"
+es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: oculta \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/shell/quickshell/VentanaIsla.qml")"
+es isla_tapada_tambien_en_un_especial "2 1" "$(grep -c -e 'w.name === especial.*t.wayland?.fullscreen' -e 'visible: !ventana.oculta' "$ROOT/shell/quickshell/VentanaIsla.qml") $(grep -c '"activespecial", "fullscreen"' "$ROOT/shell/quickshell/isla.qml")"
 
 exit $fails

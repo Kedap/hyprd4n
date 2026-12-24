@@ -37,10 +37,15 @@ PanelWindow {
     WlrLayershell.namespace: "isla"
     // Encima de la barra, que está en Top para que los menús de la bandeja no queden tras las
     // ventanas. Sobre una app a pantalla completa solo se ven los avisos, el volumen y el brillo.
-    readonly property bool tapada: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
-    WlrLayershell.layer: tapada && !conAviso && modo !== "nivel" ? WlrLayer.Top : WlrLayer.Overlay
+    readonly property HyprlandMonitor pantalla: Hyprland.monitorFor(screen)
+    readonly property string especial: pantalla?.lastIpcObject.specialWorkspace?.name ?? ""
+    readonly property bool tapada: Hyprland.workspaces.values.some(w =>
+        (w === pantalla?.activeWorkspace || w.name === especial) && w.toplevels.values.some(t => t.wayland?.fullscreen))
+    // En un espacio especial Hyprland oculta la barra, pero no la isla: se oculta ella
+    readonly property bool oculta: tapada && !conAviso && modo !== "nivel"
+    WlrLayershell.layer: oculta ? WlrLayer.Top : WlrLayer.Overlay
     WlrLayershell.keyboardFocus: esPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    mask: Region { item: isla; Region { item: burbuja } }
+    mask: Region { item: ventana.oculta ? null : isla; Region { item: burbuja } }
 
     readonly property color colorAviso: critica ? raiz.tema.error : agente ? Qt.tint(raiz.tema.fondo, Qt.alpha(raiz.tema.lila, 0.18)) : raiz.tema.fondo
 
@@ -224,6 +229,7 @@ PanelWindow {
 
     Rectangle {
         id: isla
+        visible: !ventana.oculta
         anchors.horizontalCenter: parent.horizontalCenter
         y: 8
         width: ventana.cara.implicitWidth
