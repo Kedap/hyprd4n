@@ -183,7 +183,15 @@ ShellRoot {
     property var reuniones: []     // [{ titulo, inicio, fin, enlace }]: varias solo si coinciden
     property int turnoReunion: 0
     property bool mirandoReunion: false // con el puntero encima no cambia
-    readonly property var reunion: reuniones[turnoReunion % reuniones.length] ?? null
+    readonly property int cualReunion: reuniones.length ? (turnoReunion % reuniones.length + reuniones.length) % reuniones.length : 0
+    readonly property var reunion: reuniones[cualReunion] ?? null
+    property real giro: 0          // un panel táctil manda trozos: se cambia cada 120, un paso de rueda
+    function girarReunion(delta: real): void {
+        giro += delta;
+        const pasos = Math.trunc(giro / 120);
+        giro -= pasos * 120;
+        turnoReunion -= pasos;     // hacia abajo, la siguiente
+    }
     Timer { interval: 10000; repeat: true; running: estado.conReunion && estado.reuniones.length > 1 && !estado.mirandoReunion; onTriggered: estado.turnoReunion++ }
     readonly property int faltan: reunion ? Math.ceil((reunion.inicio - ahora.getTime() / 1000) / 60) : 0
     readonly property bool conReunion: !!reunion && faltan <= 60 && ahora.getTime() / 1000 < reunion.fin

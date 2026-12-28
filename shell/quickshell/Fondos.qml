@@ -20,7 +20,10 @@ ListView {
     onElegidaChanged: if (elegida) { cual = Math.max(0, fondos.indexOf(raiz.ajustes.fondo)); positionViewAtIndex(cual, ListView.Center); }
     function mover(lado) { cual = Math.max(0, Math.min(fondos.length - 1, cual + lado)); positionViewAtIndex(cual, ListView.Contain); }
     function entrar() { if (fondos[cual]) raiz.ajustar(["fondo", fondos[cual]]); }
-    WheelHandler { onWheel: e => tira.contentX = Math.max(0, Math.min(tira.contentWidth - tira.width, tira.contentX - (e.angleDelta.y || e.angleDelta.x))) }
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad // en Wayland, Qt llama TouchPad a cualquier rueda
+        onWheel: e => tira.contentX = Math.max(0, Math.min(tira.contentWidth - tira.width, tira.contentX - (e.angleDelta.y || e.angleDelta.x)))
+    }
 
     delegate: Rectangle {
         id: ficha

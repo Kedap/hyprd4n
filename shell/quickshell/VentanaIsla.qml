@@ -269,10 +269,13 @@ PanelWindow {
                     visible: ventana.raiz.conReunion
                     spacing: 7
                     HoverHandler { onHoveredChanged: ventana.raiz.mirandoReunion = hovered }
-                    WheelHandler { onWheel: ventana.raiz.turnoReunion++ } // a mano, si coinciden varias
+                    WheelHandler { // a mano, si coinciden varias. Qt llama TouchPad a cualquier rueda en Wayland
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: e => ventana.raiz.girarReunion(e.angleDelta.y || e.angleDelta.x)
+                    }
                     Letra {
                         visible: ventana.raiz.reuniones.length > 1
-                        text: (ventana.raiz.turnoReunion % ventana.raiz.reuniones.length + 1) + "/" + ventana.raiz.reuniones.length
+                        text: (ventana.raiz.cualReunion + 1) + "/" + ventana.raiz.reuniones.length
                         color: ventana.raiz.tema.suave; font { pixelSize: 12; features: { "tnum": 1 } }
                         anchors.verticalCenter: parent.verticalCenter
                     }
