@@ -2,7 +2,7 @@
 # Pruebas del fondo, los colores y el arranque del lab (matugen real; lo demás, simulado).
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
-unset HYPR_PERFIL
+unset HYPR_PERFIL HYPR_ISLA HYPR_EQUIPO_ERROR
 export TMP ESCRITORIO=$ROOT HYPRLAND_INSTANCE_SIGNATURE=prueba
 trap 'rm -rf "$TMP"' EXIT
 

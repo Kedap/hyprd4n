@@ -357,7 +357,7 @@ el trabajo sirve para dejar la PC encendida y bloqueada. Está en el menú de se
 - Antes revisa Tailscale, SSH, la batería y que llegue un aviso de prueba al teléfono.
   Si falta algo lo dice, y puedes activarla igual.
 - Bloquea, apaga la pantalla y pasa al perfil de ahorro. **Termina al desbloquear.**
-- Los agentes avisan siempre, aunque su terminal tuviera el foco.
+- Los agentes avisan al teléfono cuando esperan o terminan, y solo con la Mochila encendida.
 - Avisa al 20 % de batería y suspende al 10 %. También suspende si el procesador pasa
   2 minutos a 85 °C o más (`MOCHILA_TEMP`): en una mochila casi no hay ventilación.
 
@@ -458,7 +458,9 @@ de energía y los fondos del día o de la noche. Tab o ↑↓ cambian de fila, �
 el equipo no tiene no aparece (`shell/bin/controles.sh`).
 
 **Agentes** (Super+I, o clic derecho en el módulo de la barra): quién espera, terminó o trabaja, su proyecto y
-rama, cuánto lleva y sus últimas líneas. Enter o un clic te llevan a su pane. Abajo salen los escritorios de
+rama, cuánto lleva y sus últimas líneas. Enter o un clic te llevan a su pane. Con R le
+respondes desde ahí si está esperando: en un menú, con el número. Si la pregunta cambió mientras escribías, no se
+envía. Abajo salen los escritorios de
 [hyprghost](https://github.com/Kedap/hyprghost) abiertos; un clic enseña o esconde el suyo.
 
 **Próxima reunión:** desde una hora antes sale junto al reloj, con un botón para entrar si es de Meet, Zoom, Teams,

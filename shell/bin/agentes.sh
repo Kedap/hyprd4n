@@ -6,12 +6,18 @@
 #      agentes.sh abrir       abre o cierra el panel de la isla
 #      agentes.sh lista       JSON de todos, por urgencia
 #      agentes.sh ver PANE    sus últimas líneas
+#      agentes.sh responder PANE TURNO PREGUNTA TEXTO   le escribe a un agente que espera
+#                             TURNO y PREGUNTA son lo que se estaba viendo: si cambió, no envía (sale con 3)
 #      agentes.sh fantasmas   JSON de los escritorios de hyprghost abiertos, con una captura
 #      agentes.sh mostrar ESCRITORIO   lo enseña o lo esconde
 aqui=$(dirname "$(readlink -f "$0")")
 agente="$aqui/../../bin/tmux-agent"
 orden=${1:-}
 es_pane() { [[ ${1:-} =~ ^%[0-9]+$ ]] || { echo "agentes.sh: pane no válido" >&2; exit 2; }; }
+ultimas() { # PANE CUÁNTAS, sin las líneas vacías del final, que son la pantalla sin usar
+  tmux capture-pane -p -t "$1" 2>/dev/null | sed -e :a -e '/^[[:space:]]*$/{$d;N;ba' -e '}' | tail -n "$2"
+}
+no() { echo "$2"; exit "$1"; }
 vive() { tmux list-panes -a -F '#{pane_id}' 2>/dev/null | grep -qxF -- "$1"; }
 
 case $orden in
@@ -25,7 +31,7 @@ case $orden in
 
   lista)
     # El título va al final: es lo único que escribe el agente y puede traer cualquier cosa
-    tmux list-panes -a -F $'#{pane_id}\t#{@agent_pane_state}\t#{@agent_since}\t#{pane_current_command}\t#{@agent_name}\t#{pane_current_path}\t#{pane_title}' 2>/dev/null |
+    tmux list-panes -a -F $'#{pane_id}\t#{@agent_pane_state}\t#{@agent_since}\t#{pane_current_command}\t#{@agent_name}\t#{pane_current_path}\t#{@agent_wait}\t#{pane_title}' 2>/dev/null |
       while IFS= read -r linea; do
         mapfile -t c < <(tr '\t' '\n' <<<"$linea") # con IFS=tab, read se come los campos vacíos
         estado=${c[1]} nombre=${c[4]} ruta=${c[5]}
@@ -36,15 +42,38 @@ case $orden in
         raiz=$(git -C "$ruta" rev-parse --show-toplevel 2>/dev/null)
         rama=$(git -C "$ruta" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$ruta" rev-parse --short HEAD 2>/dev/null)
         jq -nc --arg pane "${c[0]}" --arg estado "${estado:-idle}" --arg desde "${c[2]}" --arg agente "${nombre:-Agente}" \
-          --arg proyecto "$(basename "${raiz:-$ruta}")" --arg rama "$rama" --arg titulo "${c[*]:6}" \
+          --arg proyecto "$(basename "${raiz:-$ruta}")" --arg rama "$rama" --arg titulo "${c[*]:7}" --arg turno "${c[6]}" \
           '$ARGS.named | .desde |= (tonumber? // 0)'
       done |
       jq -sc '{ blocked: 0, done: 1, working: 2 } as $orden | sort_by([$orden[.estado] // 3, -.desde])' ;;
 
   ver)
     es_pane "${2:-}"
-    # Sin las líneas vacías del final, que son la pantalla sin usar
-    tmux capture-pane -p -t "$2" 2>/dev/null | sed -e :a -e '/^[[:space:]]*$/{$d;N;ba' -e '}' | tail -n 12 ;;
+    ultimas "$2" 12 ;;
+
+  responder)
+    es_pane "${2:-}"
+    pane=$2 turno=${3:-} pregunta=${4:-} texto=${5:-}
+    [[ $texto != *[[:cntrl:]]* ]] || no 2 'No se pueden enviar teclas especiales'
+    IFS=$'\t' read -r estado ahora programa modo < <(tmux display -p -t "$pane" $'#{@agent_pane_state}\t#{@agent_wait}\t#{pane_current_command}\t#{pane_in_mode}' 2>/dev/null)
+    # Si el agente murió, lo que se escriba sería una orden para el shell
+    case $programa in '' | bash | fish | zsh | sh) no 3 'Ese agente ya no está' ;; esac
+    [ "$estado" = blocked ] && [ "$ahora" = "$turno" ] || no 3 'Ya no espera esa respuesta'
+    antes=$(ultimas "$pane" 12)
+    [ "$antes" = "$pregunta" ] || no 3 'La pregunta cambió: léela y vuelve a enviar'
+    [ "$modo" = 0 ] || tmux send-keys -t "$pane" -X cancel
+
+    # Con un menú abierto, un texto con Enter aceptaría la opción marcada, sea la que sea
+    menu=$(ultimas "$pane" 24)
+    if grep -qE '^[[:space:]│|]*[❯›>][[:space:]]*[0-9]\.[[:space:]]' <<<"$menu"; then
+      [[ $texto =~ ^[1-9]$ ]] && grep -qE "^[[:space:]│|❯›>]*$texto\.[[:space:]]" <<<"$menu" || no 4 'Responde con el número de una opción'
+      # El número ya elige; un Enter de más contestaría lo que venga después
+      tmux send-keys -t "$pane" -l -- "$texto"
+      for _ in {1..10}; do sleep .1; [ "$(ultimas "$pane" 12)" = "$antes" ] || exit 0; done
+      no 5 'El menú sigue ahí: entra a la terminal'
+    fi
+    [ -n "$texto" ] || no 4 'Escribe una respuesta'
+    tmux send-keys -t "$pane" -l -- "$texto" && sleep .2 && tmux send-keys -t "$pane" Enter ;; # juntos, algunos lo toman por texto pegado
 
   fantasmas)
     if ! command -v hyprghost >/dev/null; then echo '[]'; exit; fi
@@ -64,5 +93,5 @@ case $orden in
         { text: (if length == 0 then "" elif length == 1 then "\(.[0]) espera" else "\(length) esperan" end),
           tooltip: join("\n"), class: "espera" }' ;;
 
-  *) echo 'uso: agentes.sh [ir [PANE] | abrir | lista | ver PANE | fantasmas | mostrar ESCRITORIO]' >&2; exit 2 ;;
+  *) echo 'uso: agentes.sh [ir [PANE] | abrir | lista | ver PANE | responder PANE TURNO PREGUNTA TEXTO | fantasmas | mostrar ESCRITORIO]' >&2; exit 2 ;;
 esac

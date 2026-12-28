@@ -7,6 +7,8 @@ import Quickshell
 ColumnLayout {
     id: panel
     required property var raiz
+    property bool visto: false     // en este monitor
+    signal listo                   // terminó de escribir: el teclado vuelve a la isla
     readonly property var tema: raiz.tema
     spacing: 10
 
@@ -30,9 +32,11 @@ ColumnLayout {
         return s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h";
     }
     function tecla(e) {
+        if (raiz.escribiendo) { e.accepted = true; return; } // el campo deja pasar Enter y las flechas
         const l = raiz.agentes, i = l.findIndex(a => a.pane === raiz.elegido);
         const salto = { [Qt.Key_Up]: -1, [Qt.Key_Down]: 1 }[e.key];
         if (salto && l.length) raiz.elegido = l[Math.max(0, Math.min(l.length - 1, i + salto))].pane;
+        else if (e.key === Qt.Key_R) raiz.escribir();
         else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && i >= 0) raiz.irAlAgente(raiz.elegido);
         else return;
         lista.positionViewAtIndex(Math.max(0, l.findIndex(a => a.pane === raiz.elegido)), ListView.Contain);
@@ -62,7 +66,7 @@ ColumnLayout {
         id: lista
         visible: panel.raiz.agentes.length > 0
         Layout.fillWidth: true
-        implicitHeight: Math.min(5, panel.raiz.agentes.length) * 54
+        implicitHeight: Math.min(panel.raiz.fantasmas.length ? 4 : 5, panel.raiz.agentes.length) * 54
         clip: true
         model: panel.raiz.agentes
         delegate: Item {
@@ -91,7 +95,7 @@ ColumnLayout {
                     Letra { Layout.alignment: Qt.AlignRight; text: panel.hace(fila.modelData.desde); color: panel.tema.suave; font { pixelSize: 12; features: { "tnum": 1 } } }
                 }
             }
-            HoverHandler { id: encima; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) panel.raiz.elegido = fila.modelData.pane }
+            HoverHandler { id: encima; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered && !panel.raiz.escribiendo) panel.raiz.elegido = fila.modelData.pane }
             TapHandler { onTapped: panel.raiz.irAlAgente(fila.modelData.pane) }
         }
     }
@@ -110,6 +114,44 @@ ColumnLayout {
             color: panel.tema.suave
             font { family: "CaskaydiaCove Nerd Font Mono"; pixelSize: 10 }
         }
+    }
+
+    Rectangle { // responder sin ir a la terminal
+        visible: panel.raiz.contestable
+        Layout.fillWidth: true
+        implicitHeight: 40
+        radius: 20
+        color: panel.tema.alto
+        border { width: panel.raiz.escribiendo ? 2 : 0; color: panel.raiz.problema ? panel.tema.lila : panel.tema.acento }
+        Letra {
+            anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            visible: !panel.raiz.escribiendo || campo.text === ""
+            text: panel.raiz.problema || (panel.raiz.escribiendo ? "Tu respuesta, o el número de la opción" : "R para responder · Enter para ir a la terminal")
+            color: panel.tema.suave; font.pixelSize: 13
+        }
+        TextInput {
+            id: campo
+            anchors { left: parent.left; right: aviso.left; leftMargin: 16; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            visible: panel.raiz.escribiendo
+            onVisibleChanged: { text = ""; if (visible && panel.visto) forceActiveFocus(); else if (!visible && panel.visto) panel.listo(); }
+            onTextEdited: panel.raiz.problema = ""
+            clip: true
+            maximumLength: 2000
+            color: panel.tema.texto; selectionColor: panel.tema.acento; selectedTextColor: panel.tema.sobreAcento
+            font { family: "Google Sans Flex"; pixelSize: 14; weight: Font.Medium }
+            onAccepted: panel.raiz.responder(text)
+            Keys.onEscapePressed: panel.raiz.escribiendo = false
+        }
+        Letra {
+            id: aviso
+            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            visible: panel.raiz.escribiendo && campo.text !== ""
+            text: panel.raiz.problema || "Enter envía"
+            width: Math.min(implicitWidth, 260)
+            color: panel.raiz.problema ? panel.tema.lila : panel.tema.suave; font.pixelSize: 12
+        }
+        TapHandler { enabled: !panel.raiz.escribiendo; onTapped: panel.raiz.escribir() }
+        HoverHandler { cursorShape: panel.raiz.escribiendo ? Qt.IBeamCursor : Qt.PointingHandCursor }
     }
 
     Row {

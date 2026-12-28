@@ -102,6 +102,12 @@ CURL_RC=22 "$AGENT" push hola; check push_falla 22 $?
 export FAKE_FLAGS="attached,focused,UTF-8"
 : >"$TMP/curl.log"; set_state working; hook blocked Codex; sleep .5
 check con_foco_no_publica 0 "$(wc -l <"$TMP/curl.log")"
+# Al teléfono, solo con la Mochila: en el escritorio ya lo dice la isla
+export FAKE_FLAGS=""; set_state working; hook blocked Codex; set_state working; hook done Codex; sleep .5
+check sin_mochila_no_publica 0 "$(wc -l <"$TMP/curl.log")"
+echo "1 mochila" >"$TMP/run/hypr-modo-x"; set_state working; hook done Codex; sleep .5; rm "$TMP/run/hypr-modo-x"
+check mochila_publica_al_terminar 1 "$(grep -c 'Codex terminó' "$TMP/curl.log")"
+export FAKE_FLAGS="attached,focused,UTF-8"; : >"$TMP/curl.log"
 export MOCHILA_ACTIVE=1; set_state working; hook blocked Codex; hook blocked Codex; sleep .5
 check mochila_un_solo_aviso 1 "$(grep -c 'Codex necesita tu respuesta' "$TMP/curl.log")"
 unset MOCHILA_ACTIVE; export FAKE_FLAGS=""

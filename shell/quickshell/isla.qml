@@ -201,7 +201,7 @@ ShellRoot {
     property string lineas: ""
     property int vuelta: 0         // para que Image no use la captura anterior
     readonly property bool conAgentes: abierto === "agentes"
-    onConAgentesChanged: if (conAgentes) { lista.running = true; ghosts.running = true; }
+    onConAgentesChanged: if (!conAgentes) escribiendo = false; else { lista.running = true; ghosts.running = true; }
     onElegidoChanged: { lineas = ""; mirar(); }
     function mirar(): void {
         if (!elegido || !conAgentes) return;
@@ -209,6 +209,31 @@ ShellRoot {
         mirador.command = [Quickshell.shellPath("../bin/agentes.sh"), "ver", elegido];
         mirador.running = true;
     }
+    // Responder: se recuerda lo que se estaba viendo, y si cambió no se envía (bin/agentes.sh)
+    readonly property var agente: agentes.find(a => a.pane === elegido) ?? null
+    readonly property bool contestable: agente?.estado === "blocked"
+    onContestableChanged: if (!contestable) escribiendo = false
+    property bool escribiendo: false
+    property string problema: ""   // por qué no se envió
+    property string pregunta: ""
+    property string turno: ""
+    function escribir(): void { if (!contestable || !lineas) return; problema = ""; pregunta = lineas; turno = agente.turno; escribiendo = true; }
+    function responder(texto: string): void {
+        if (!escribiendo || cartero.running) return;
+        cartero.command = [Quickshell.shellPath("../bin/agentes.sh"), "responder", elegido, turno, pregunta, texto];
+        cartero.running = true;
+    }
+    Process {
+        id: cartero
+        stdout: StdioCollector { id: respuesta }
+        onExited: codigo => {
+            estado.problema = codigo === 0 ? "" : respuesta.text.trim() || "No se pudo enviar";
+            if (codigo === 0) estado.escribiendo = false;
+            else if (codigo === 3) estado.renovar = true; // vale lo que se lea a partir de ahora
+            lista.running = true; estado.mirar();
+        }
+    }
+    property bool renovar: false
     function irAlAgente(pane: string): void { abierto = ""; Quickshell.execDetached([Quickshell.shellPath("../bin/agentes.sh"), "ir", pane]); }
     function verFantasma(nombre: string): void { abierto = ""; Quickshell.execDetached([Quickshell.shellPath("../bin/agentes.sh"), "mostrar", nombre]); }
     function leerJson(texto: string, si_falla: var): var { try { return JSON.parse(texto) ?? si_falla; } catch (e) { return si_falla; } }
@@ -225,7 +250,10 @@ ShellRoot {
             }
         }
     }
-    Process { id: mirador; stdout: StdioCollector { onStreamFinished: estado.lineas = text.replace(/\n+$/, "") } }
+    Process { id: mirador; stdout: StdioCollector { onStreamFinished: {
+        estado.lineas = text.replace(/\n+$/, "");
+        if (estado.renovar && estado.escribiendo) { estado.pregunta = estado.lineas; estado.turno = estado.agente?.turno ?? ""; estado.renovar = false; }
+    } } }
     Process {
         id: ghosts
         command: [Quickshell.shellPath("../bin/agentes.sh"), "fantasmas"]

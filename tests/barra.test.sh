@@ -65,6 +65,39 @@ es ver_ultimas_lineas 'primera|ultima linea' "$("$BIN/agentes.sh" ver "${Q[0]}" 
 es ver_solo_panes "2 2" "$("$BIN/agentes.sh" ver 't:0' >/dev/null 2>&1; echo -n "$? "; "$BIN/agentes.sh" ver '%1;x' >/dev/null 2>&1; echo $?)"
 XDG_CACHE_HOME="$TMP" "$BIN/agentes.sh" ir "${Q[0]}"; es ir_a_uno "${Q[0]}" "$(tmux display -p -t t '#{pane_id}')"
 es ir_a_uno_cerrado 1 "$(XDG_CACHE_HOME="$TMP" "$BIN/agentes.sh" ir %999 >/dev/null 2>&1; echo $?)"
+# --- responder desde el panel ---
+cat >"$TMP/agente.py" <<'P'
+import sys, termios, tty
+def tecla():
+    antes = termios.tcgetattr(0); tty.setcbreak(0)
+    try: return sys.stdin.read(1)
+    finally: termios.tcsetattr(0, termios.TCSADRAIN, antes)
+limpia = "\033[2J\033[H"
+print(limpia + "¿Aplico el cambio?\n❯ 1. Sí\n  2. No", flush=True)
+t = tecla()
+print(limpia + "elegiste " + t, flush=True)
+print("linea [" + input("> ") + "]", flush=True)
+input()
+P
+tmux new-window -d -t t: -x 100 -y 30 "python3 '$TMP/agente.py'" 2>/dev/null || tmux new-window -d -t t: "python3 '$TMP/agente.py'"
+A=$(tmux list-panes -a -F '#{pane_id}' | tail -1); pon "$A" blocked Claude; tmux set-option -p -t "$A" @agent_wait 7; sleep .6
+ver() { "$BIN/agentes.sh" ver "$A"; }
+resp() { "$BIN/agentes.sh" responder "$A" "$@" >/dev/null 2>&1; echo $?; }
+menu=$(ver)
+es lista_dice_el_turno 7 "$(lista | jq -r --arg p "$A" '.[] | select(.pane == $p) | .turno')"
+es responder_otra_espera 3 "$(resp 6 "$menu" 1)"
+es responder_otra_pregunta 3 "$(resp 7 "¿Borro todo?" 1)"
+es responder_menu_solo_con_numero "4 4 4" "$(resp 7 "$menu" si) $(resp 7 "$menu" 3) $(resp 7 "$menu" '')"
+es responder_sin_teclas_de_control "2 2" "$(resp 7 "$menu" $'1\n') $(resp 7 "$menu" $'\e[A')"
+pon "$A" working Claude; es responder_solo_si_espera 3 "$(resp 7 "$menu" 1)"; pon "$A" blocked Claude
+es responder_nada_llego_antes "$menu" "$(ver)"
+es responder_opcion "0 elegiste 1|>" "$(resp 7 "$menu" 1) $(sleep .3; ver | sed 's/ *$//' | paste -sd'|')" # sin Enter de más, que contestaría lo siguiente
+raro='-l hola; $(x) "q" ñ'
+es responder_texto "0 linea [$raro]" "$(resp 7 "$(ver)" "$raro") $(sleep .3; ver | tail -1)"
+tmux kill-pane -t "$A"; es responder_pane_cerrado 3 "$(resp 7 x 1)"
+tmux new-window -d -t t: bash; A=$(tmux list-panes -a -F '#{pane_id}' | tail -1); pon "$A" blocked Claude; tmux set-option -p -t "$A" @agent_wait 7; sleep .4
+es responder_nunca_a_un_shell 3 "$(resp 7 "$(ver)" 'touch x')"; tmux kill-pane -t "$A"
+
 es lista_sin_tmux '[]' "$(TMUX="$TMP/no-hay,0,0" "$BIN/agentes.sh" lista)"
 printf '#!/bin/sh\ncase $1 in list) printf "agent\\nraro/../x\\nroto\\n" ;; shot) [ "$HYPRGHOST" != roto ] && echo png >"$2" ;; esac\n' >"$TMP/bin/hyprghost"; chmod +x "$TMP/bin/hyprghost"
 es fantasmas "agent $TMP/hypr-fantasma-agent.png|roto " "$(XDG_RUNTIME_DIR="$TMP" "$BIN/agentes.sh" fantasmas | jq -r '.[] | "\(.nombre) \(.imagen)"' | paste -sd'|')"

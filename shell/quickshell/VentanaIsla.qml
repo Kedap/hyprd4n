@@ -647,7 +647,7 @@ PanelWindow {
             id: vAgentes
             implicitWidth: 500
             implicitHeight: panelAgentes.implicitHeight + 36
-            PanelAgentes { id: panelAgentes; raiz: ventana.raiz; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 } }
+            PanelAgentes { id: panelAgentes; raiz: ventana.raiz; visto: vAgentes.visibleAhora; onListo: isla.forceActiveFocus(); anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 } }
         }
 
         // --- historial ---
