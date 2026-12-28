@@ -204,6 +204,8 @@ PY
 # La barra no puede bajar a "bottom": los menús de la bandeja se abrirían detrás de las ventanas.
 # En Wayland Qt llama TouchPad a cualquier rueda: sin declararlo, no hace nada
 es ruedas_en_wayland 0 "$(grep -hA2 'WheelHandler {' "$ROOT"/shell/quickshell/*.qml | awk '/WheelHandler \{/{n++} /acceptedDevices:.*TouchPad/{n--} END{print n}')"
+# Con reunión y canción a la vez la isla se cortaba por los lados: lo que varía de largo se reparte el sitio
+es isla_reparte_el_ancho "1 1 1" "$(grep -c 'implicitWidth: .*screen.width' "$ROOT/shell/quickshell/VentanaIsla.qml") $(grep -c 'id: letraReunion;.* width: vReloj.anchoTitulo' "$ROOT/shell/quickshell/VentanaIsla.qml") $(grep -c 'id: letraCancion;.* width: vReloj.anchoCancion' "$ROOT/shell/quickshell/VentanaIsla.qml")"
 es menus_sobre_las_ventanas '  "layer": "top", 0' "$(grep -oE '^  "layer": "[a-z]+",' "$ROOT/shell/waybar/config.jsonc") $(grep -cE '^  "layer"' "$ROOT/shell/waybar/config-isla.jsonc")"
 es isla_encima_de_la_barra 1 "$(grep -cE 'WlrLayershell.layer: oculta \? WlrLayer.Top : WlrLayer.Overlay' "$ROOT/shell/quickshell/VentanaIsla.qml")"
 es isla_tapada_tambien_en_un_especial "2 1" "$(grep -c -e 'w.name === especial.*t.wayland?.fullscreen' -e 'visible: !ventana.oculta' "$ROOT/shell/quickshell/VentanaIsla.qml") $(grep -c '"activespecial", "fullscreen"' "$ROOT/shell/quickshell/isla.qml")"

@@ -30,7 +30,7 @@ PanelWindow {
     readonly property bool critica: conAviso && raiz.aviso.urgency === 2 && !agente // rojo: solo lo grave
 
     anchors.top: true
-    implicitWidth: 520
+    implicitWidth: Math.max(520, Math.min(820, screen.width * 0.43)) // sin llegar a los lados de la barra
     implicitHeight: 660 // el panel más alto y una burbuja
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -249,12 +249,23 @@ PanelWindow {
         Cara {
             id: vReloj
             implicitWidth: filaReloj.implicitWidth + 36
+            // Lo que queda para el título de la reunión y la canción. Si no caben, cede primero la
+            // canción: sin esto la isla se recortaba por los dos lados. 20 son del rebote al cambiar
+            readonly property bool suena: ventana.raiz.reproductor !== null
+            readonly property real libre: ventana.width - 36 - 20 - ladoFecha.width - (suena ? 16 + 19 + 7 : 0)
+                - (ventana.raiz.conReunion ? 16 + letraCuando.width + 7 + (numReunion.visible ? numReunion.width + 7 : 0) + (botonReunion.visible ? botonReunion.width + 7 : 0) : 0)
+            // Se miden aparte: Qt no calcula el implicitWidth de un texto que empieza con ancho 0
+            TextMetrics { id: medidaReunion; font: letraReunion.font; text: letraReunion.text }
+            TextMetrics { id: medidaCancion; font: letraCancion.font; text: letraCancion.text }
+            readonly property real anchoTitulo: ventana.raiz.conReunion ? Math.max(0, Math.min(Math.ceil(medidaReunion.advanceWidth) + 1, 170, libre - (suena ? 40 : 0))) : 0
+            readonly property real anchoCancion: Math.max(0, Math.min(Math.ceil(medidaCancion.advanceWidth) + 1, 210, libre - anchoTitulo))
             implicitHeight: 38
             Row {
                 id: filaReloj
                 anchors.centerIn: parent
                 spacing: 16
                 Row {
+                    id: ladoFecha
                     spacing: 8
                     Letra { text: Qt.formatTime(ventana.raiz.ahora, "HH:mm"); font { pixelSize: 16; weight: Font.Bold } }
                     Letra { text: ventana.raiz.ahora.toLocaleDateString(Qt.locale(), "ddd d MMM"); font.pixelSize: 16 }
@@ -274,14 +285,16 @@ PanelWindow {
                         onWheel: e => ventana.raiz.girarReunion(e.angleDelta.y || e.angleDelta.x)
                     }
                     Letra {
+                        id: numReunion
                         visible: ventana.raiz.reuniones.length > 1
                         text: (ventana.raiz.cualReunion + 1) + "/" + ventana.raiz.reuniones.length
                         color: ventana.raiz.tema.suave; font { pixelSize: 12; features: { "tnum": 1 } }
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    Letra { text: ventana.raiz.reunion?.titulo ?? ""; width: Math.min(implicitWidth, 170); anchors.verticalCenter: parent.verticalCenter }
-                    Letra { text: ventana.raiz.cuando; color: ventana.raiz.faltan <= 10 ? ventana.raiz.tema.mantequilla : ventana.raiz.tema.suave; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                    Letra { id: letraReunion; text: ventana.raiz.reunion?.titulo ?? ""; width: vReloj.anchoTitulo; anchors.verticalCenter: parent.verticalCenter }
+                    Letra { id: letraCuando; text: ventana.raiz.cuando; color: ventana.raiz.faltan <= 10 ? ventana.raiz.tema.mantequilla : ventana.raiz.tema.suave; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     Rectangle {
+                        id: botonReunion
                         visible: !!ventana.raiz.reunion?.enlace
                         anchors.verticalCenter: parent.verticalCenter
                         width: 34; height: 24; radius: 12
@@ -291,7 +304,7 @@ PanelWindow {
                     }
                 }
                 Row {
-                    visible: ventana.raiz.reproductor !== null
+                    visible: vReloj.suena
                     spacing: 7
                     opacity: ventana.raiz.reproductor?.isPlaying ? 1 : 0.55
                     Dibujo {
@@ -299,7 +312,7 @@ PanelWindow {
                         sourceSize { width: 19; height: 19 }
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    Letra { text: ventana.raiz.reproductor?.trackTitle ?? ""; width: Math.min(implicitWidth, 210) }
+                    Letra { id: letraCancion; text: ventana.raiz.reproductor?.trackTitle ?? ""; width: vReloj.anchoCancion }
                     TapHandler { onTapped: ventana.raiz.abrir("media", ventana.screen.name) }
                     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: ventana.raiz.reproductor?.togglePlaying() }
                 }
