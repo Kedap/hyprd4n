@@ -29,6 +29,43 @@ ShellRoot {
         const con = Mpris.players.values.filter(p => p.trackTitle);
         return con.find(p => p.isPlaying) ?? con[0] ?? null;
     }
+    // --- avance: del reproductor, o de la isla si él no lo dice (SimpMusic) ---
+    readonly property bool ciega: !!reproductor && !(reproductor.lengthSupported && reproductor.length > 0)
+    readonly property string cancion: reproductor ? [reproductor.trackTitle, reproductor.trackArtist, reproductor.trackAlbum].join("\n") : ""
+    property var deIsla: null      // { cancion, segundo, dura, leido }
+    readonly property bool vale: deIsla?.cancion === cancion
+    readonly property real dura: !reproductor ? 0 : ciega ? (vale ? deIsla.dura : 0) : reproductor.length
+    property real segundo: 0
+    function medir(): void {
+        segundo = !reproductor ? 0 : !ciega ? reproductor.position
+            : vale ? deIsla.segundo + (reproductor.isPlaying ? (Date.now() - deIsla.leido) / 1000 : 0) : 0;
+    }
+    function minutos(s: real): string { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+    readonly property bool sonando: reproductor?.isPlaying ?? false
+    onCancionChanged: preguntar.restart()
+    onSonandoChanged: preguntar.restart()
+    Timer { id: preguntar; interval: 400; onTriggered: avisos.running = true } // la isla también espera a que lleguen los datos
+    Timer { interval: 1000; running: estado.reproductor !== null; repeat: true; triggeredOnStart: true; onTriggered: estado.medir() }
+
+    // --- próxima reunión: cuándo, nunca cuál; esto lo lee cualquiera que pase ---
+    property var reuniones: []
+    readonly property string reunion: {
+        const s = reloj.date.getTime() / 1000;
+        const l = reuniones.filter(r => s < r.fin && r.inicio - s <= 3600);
+        if (!l.length) return "";
+        const que = l.length === 1 ? "Reunión" : l.length + " reuniones";
+        const falta = Math.ceil((Math.min(...l.map(r => r.inicio)) - s) / 60);
+        const hora = t => Qt.formatTime(new Date(t * 1000), "HH:mm");
+        return falta > 0 ? que + " en " + falta + " min, a las " + hora(Math.min(...l.map(r => r.inicio)))
+            : que + " ahora, hasta las " + hora(Math.max(...l.map(r => r.fin)));
+    }
+    Process {
+        id: calendario
+        command: [Quickshell.shellPath("../bin/proxima.py")]
+        stdout: StdioCollector { onStreamFinished: { try { estado.reuniones = JSON.parse(text) ?? []; } catch (e) { estado.reuniones = []; } } }
+    }
+    Timer { interval: 60000; running: estado.lab; repeat: true; triggeredOnStart: true; onTriggered: calendario.running = true }
+
     readonly property bool comprobando: pam.active
     readonly property Colores tema: Colores { nombre: "esquema-bloqueo" }
     // Polígonos de Material 3 y corazones, en otro orden en cada bloqueo
@@ -83,11 +120,14 @@ ShellRoot {
     Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: consulta.running = true }
     Process { // sin isla no responde y no se muestra nada
         id: avisos
-        command: ["quickshell", "-p", Quickshell.shellPath("isla.qml"), "ipc", "call", "isla", "recibidas"]
+        command: ["quickshell", "-p", Quickshell.shellPath("isla.qml"), "ipc", "call", "isla", "bloqueo"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (!/^\d+\s*$/.test(text)) return;
-                const n = parseInt(text);
+                let d;
+                try { d = JSON.parse(text); } catch (e) { return; }
+                estado.deIsla = Object.assign(d, { leido: Date.now() });
+                estado.medir();
+                const n = d.recibidas;
                 if (estado.antes < 0 || n < estado.antes) estado.antes = n; // la isla pudo reiniciarse
                 estado.nuevas = n - estado.antes;
             }
@@ -148,6 +188,15 @@ ShellRoot {
                     anchors.verticalCenterOffset: -30
                     Letra { text: Qt.formatTime(reloj.date, "HH:mm"); color: estado.tema.acento; font { pixelSize: Math.min(208, superficie.height * 0.2); variableAxes: ({ "ROND": 100, "wdth": 125, "wght": 700 }) } } // redondo, como Pac-Man
                     Letra { text: reloj.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM"); color: estado.tema.suave; font.pixelSize: 23 }
+                    Item { width: 1; height: 14; visible: cita.visible }
+                    Row {
+                        id: cita
+                        visible: estado.reunion !== ""
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 9
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: "󰃭"; color: estado.tema.acento; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 19 } }
+                        Letra { anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter } text: estado.reunion; font.pixelSize: 17 }
+                    }
                     Item { width: 1; height: 30 }
                     Image { // sin ~/.face no ocupa sitio
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -263,27 +312,53 @@ ShellRoot {
                     Rectangle {
                         id: musica
                         readonly property var p: estado.reproductor
+                        readonly property bool grande: superficie.height >= 900 // en pantallas bajas chocaría con la contraseña
                         visible: p !== null
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: cancion.width + 26; height: 64; radius: 32
+                        width: cancion.width + (grande ? 36 : 26); height: grande ? 120 : 64; radius: 32
                         color: estado.tema.fondo
                         Row {
                             id: cancion
-                            x: 10
+                            x: musica.grande ? 14 : 10
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 12
+                            spacing: musica.grande ? 18 : 12
                             ClippingRectangle {
-                                width: 44; height: 44; radius: 22
+                                width: musica.grande ? 92 : 44; height: width; radius: 22
                                 color: estado.tema.alto
-                                Text { anchors.centerIn: parent; text: "󰝚"; color: estado.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 20 } }
-                                Image { anchors.fill: parent; source: musica.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 88; height: 88 } }
+                                Text { anchors.centerIn: parent; text: "󰝚"; color: estado.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: musica.grande ? 34 : 20 } }
+                                Image { anchors.fill: parent; source: musica.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 184; height: 184 } }
                             }
                             Column {
+                                id: datos
                                 anchors.verticalCenter: parent.verticalCenter
-                                Letra { anchors.horizontalCenter: undefined; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; text: musica.p?.trackTitle ?? ""; font.pixelSize: 15 }
-                                Letra { anchors.horizontalCenter: undefined; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; visible: text !== ""; text: musica.p?.trackArtist ?? ""; color: estado.tema.suave; font.pixelSize: 13 }
+                                width: musica.grande ? 300 : Math.min(240, Math.max(titulo.implicitWidth, autor.implicitWidth))
+                                spacing: musica.grande ? 3 : 0
+                                Letra { id: titulo; anchors.horizontalCenter: undefined; width: parent.width; elide: Text.ElideRight; text: musica.p?.trackTitle ?? ""; font.pixelSize: musica.grande ? 18 : 15 }
+                                Letra { id: autor; anchors.horizontalCenter: undefined; width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: musica.p?.trackArtist ?? ""; color: estado.tema.suave; font.pixelSize: musica.grande ? 15 : 13 }
+                                Letra { anchors.horizontalCenter: undefined; width: parent.width; elide: Text.ElideRight; visible: musica.grande && text !== "" && text !== titulo.text; text: musica.p?.trackAlbum ?? ""; color: estado.tema.suave; opacity: 0.75; font.pixelSize: 13 }
+                                Item { width: 1; height: 3; visible: avance.visible }
+                                Row { // sin duración solo se ve por dónde va
+                                    id: avance
+                                    visible: musica.grande && estado.segundo > 0
+                                    width: parent.width
+                                    spacing: 10
+                                    component Tiempo: Letra {
+                                        anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter }
+                                        color: estado.tema.suave; font { pixelSize: 12; features: { "tnum": 1 } }
+                                    }
+                                    Tiempo { id: va; text: (estado.ciega ? "~" : "") + estado.minutos(estado.segundo) }
+                                    Rectangle {
+                                        visible: estado.dura > 0
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: datos.width - va.width - total.width - 20; height: 5; radius: 3
+                                        color: estado.tema.alto
+                                        Rectangle { width: parent.width * Math.min(1, estado.segundo / Math.max(1, estado.dura)); height: 5; radius: 3; color: estado.tema.acento }
+                                    }
+                                    Tiempo { id: total; visible: estado.dura > 0; text: estado.minutos(estado.dura) }
+                                }
                             }
                             Row {
+                                anchors.verticalCenter: parent.verticalCenter
                                 Boton { text: "󰒮"; enabled: !!musica.p?.canGoPrevious; onPulsado: musica.p.previous() }
                                 Boton { text: musica.p?.isPlaying ? "󰏤" : "󰐊"; onPulsado: musica.p.togglePlaying() }
                                 Boton { text: "󰒭"; enabled: !!musica.p?.canGoNext; onPulsado: musica.p.next() }

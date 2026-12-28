@@ -29,6 +29,8 @@ es hyprlock_muestra_el_estado 1 "$(grep -c 'cmd\[update:5000\] .*/bloqueo-info.s
 es iconos_del_estado "Google Sans Flex, CaskaydiaCove Nerd Font Propo" "$(awk -F' = ' '/bloqueo-info.sh/{estado=1} estado && /font_family/{print $2; exit}' "$CACHE/hyprlock.conf")"
 # Un icono con la fuente del texto sale de cualquier otra: el robot era una letra tibetana
 es qml_iconos_con_su_fuente 0 "$(grep -cE 'Letra \{.*󰂚|^ *text: .*estado\.info' "$ROOT/shell/quickshell/bloqueo.qml")"
+# Con la pantalla bloqueada lo lee cualquiera: de la reunión, solo cuándo
+es qml_sin_titulo_de_la_reunion "0 1" "$(grep -c '\.titulo\b' "$ROOT/shell/quickshell/bloqueo.qml") $(grep -c 'running: estado.lab;.*calendario.running' "$ROOT/shell/quickshell/bloqueo.qml")"
 teclado() { # DISTRIBUCIÓN MAYÚS → las dos líneas
   printf '#!/bin/sh\necho '"'"'{"keyboards":[{"main":false,"capsLock":%s,"active_keymap":"x"},{"main":true,"capsLock":false,"active_keymap":"%s"}]}'"'"'\n' "$2" "$1" >"$TMP/bin/hyprctl"; chmod +x "$TMP/bin/hyprctl"
   PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/teclado.sh" | paste -sd'|'

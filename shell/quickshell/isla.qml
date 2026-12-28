@@ -309,7 +309,10 @@ ShellRoot {
     IpcHandler {
         target: "isla"
         function borrar(): void { estado.historial = []; for (const n of [...estado.cola]) n.dismiss(); }
-        function recibidas(): int { return estado.recibidas; }
+        function bloqueo(): string { // para bloqueo.qml; el avance solo lo sabe la isla si el reproductor no lo dice
+            estado.medir();
+            return JSON.stringify({ recibidas: estado.recibidas, cancion: estado.cancion, segundo: estado.segundo, dura: estado.dura });
+        }
         function historial(): void { estado.abrir("historial", estado.enfocada); }
         function media(): void { estado.abrir("media", estado.enfocada); }
         function agentes(): void { estado.abrir("agentes", estado.enfocada); }
