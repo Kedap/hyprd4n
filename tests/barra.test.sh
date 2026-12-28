@@ -46,6 +46,31 @@ es nombre_raro 'pi &quot;&lt;b&gt;&amp; espera' "$(texto)"
 es ir_salta_al_que_espera "${P[3]}" "$(tmux display -p -t t '#{pane_id}')"
 es ir_enfoca_la_terminal 1 "$(grep -c 'hyprctl dispatch.*kitty' "$TMP/log")"
 
+# --- panel de agentes ---
+for a in "$TMP/proyecto uno" "$TMP/suelto"; do mkdir -p "$a"; done
+git -C "$TMP/proyecto uno" init -q -b 'feat/<b>"x"'; mkdir "$TMP/proyecto uno/src"
+lista() { "$BIN/agentes.sh" lista; }
+es lista_no_muestra_shells 0 "$(lista | jq '[.[] | select(.pane == "%999")] | length')"
+tmux new-window -d -t t: -c "$TMP/proyecto uno/src" "printf 'primera\\nultima linea\\n'; exec sleep 600"
+tmux new-window -d -t t: -c "$TMP/suelto" 'sleep 600'
+mapfile -t Q < <(tmux list-panes -a -F '#{pane_id}' | tail -2)
+for i in 0 1 2 3; do pon "${P[i]}" "" ""; done
+pon "${Q[0]}" working Claude; tmux set-option -p -t "${Q[0]}" @agent_since 100; tmux select-pane -t "${Q[0]}" -T 'arregla "<b>'
+pon "${Q[1]}" blocked Codex; tmux set-option -p -t "${Q[1]}" @agent_since 200
+sleep .3
+es lista_por_urgencia 'Codex blocked suelto  200|Claude working proyecto uno feat/<b>"x" 100' "$(lista | jq -r '.[] | "\(.agente) \(.estado) \(.proyecto) \(.rama) \(.desde)"' | paste -sd'|')"
+es lista_titulo_tal_cual 'arregla "<b>' "$(lista | jq -r '.[1].titulo')"
+es ver_ultimas_lineas 'primera|ultima linea' "$("$BIN/agentes.sh" ver "${Q[0]}" | paste -sd'|')"
+es ver_solo_panes "2 2" "$("$BIN/agentes.sh" ver 't:0' >/dev/null 2>&1; echo -n "$? "; "$BIN/agentes.sh" ver '%1;x' >/dev/null 2>&1; echo $?)"
+XDG_CACHE_HOME="$TMP" "$BIN/agentes.sh" ir "${Q[0]}"; es ir_a_uno "${Q[0]}" "$(tmux display -p -t t '#{pane_id}')"
+es ir_a_uno_cerrado 1 "$(XDG_CACHE_HOME="$TMP" "$BIN/agentes.sh" ir %999 >/dev/null 2>&1; echo $?)"
+es lista_sin_tmux '[]' "$(TMUX="$TMP/no-hay,0,0" "$BIN/agentes.sh" lista)"
+printf '#!/bin/sh\ncase $1 in list) printf "agent\\nraro/../x\\nroto\\n" ;; shot) [ "$HYPRGHOST" != roto ] && echo png >"$2" ;; esac\n' >"$TMP/bin/hyprghost"; chmod +x "$TMP/bin/hyprghost"
+es fantasmas "agent $TMP/hypr-fantasma-agent.png|roto " "$(XDG_RUNTIME_DIR="$TMP" "$BIN/agentes.sh" fantasmas | jq -r '.[] | "\(.nombre) \(.imagen)"' | paste -sd'|')"
+rm "$TMP/bin/hyprghost"
+es fantasmas_sin_hyprghost '[]' "$(PATH="$TMP/bin:/usr/bin" "$BIN/agentes.sh" fantasmas)"
+tmux kill-pane -t "${Q[0]}"; tmux kill-pane -t "${Q[1]}"
+
 # --- bóveda ---
 export HOME="$TMP/home"
 es boveda_abierta abierta "$(RBW=0 "$BIN/boveda.sh" | jq -r .class)"

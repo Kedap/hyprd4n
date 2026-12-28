@@ -1,7 +1,7 @@
 //@ pragma IconTheme Tela-dark
 // Isla del lab: reloj y canción que se transforman en notificación, panel
 // multimedia, historial o volumen y brillo. Es también el servidor de notificaciones.
-// Órdenes: quickshell -p shell/quickshell/isla.qml ipc call isla borrar|historial|media|controles|silencio
+// Órdenes: quickshell -p shell/quickshell/isla.qml ipc call isla borrar|historial|media|controles|agentes|silencio
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -18,7 +18,7 @@ ShellRoot {
     property var historial: []     // copias: la original se cierra al salir de pantalla
     property int recibidas: 0      // en toda la sesión; el bloqueo cuenta las nuevas
     property bool silencio: false
-    property string abierto: ""    // "", "media", "historial" o "controles"
+    property string abierto: ""    // "", "media", "historial", "controles" o "agentes"
     property string pantalla: ""   // monitor donde se abrió
     readonly property string enfocada: Hyprland.focusedMonitor?.name ?? ""
 
@@ -154,6 +154,46 @@ ShellRoot {
         function onVolumeChanged() { avisar(); }
         function onMutedChanged() { avisar(); }
     }
+
+    // --- agentes de tmux y escritorios de hyprghost ---
+    // Solo se preguntan con el panel abierto
+    property var agentes: []
+    property var fantasmas: []
+    property string elegido: ""    // pane del que se ven las últimas líneas
+    property string lineas: ""
+    property int vuelta: 0         // para que Image no use la captura anterior
+    readonly property bool conAgentes: abierto === "agentes"
+    onConAgentesChanged: if (conAgentes) { lista.running = true; ghosts.running = true; }
+    onElegidoChanged: { lineas = ""; mirar(); }
+    function mirar(): void {
+        if (!elegido || !conAgentes) return;
+        mirador.running = false;
+        mirador.command = [Quickshell.shellPath("../bin/agentes.sh"), "ver", elegido];
+        mirador.running = true;
+    }
+    function irAlAgente(pane: string): void { abierto = ""; Quickshell.execDetached([Quickshell.shellPath("../bin/agentes.sh"), "ir", pane]); }
+    function verFantasma(nombre: string): void { abierto = ""; Quickshell.execDetached([Quickshell.shellPath("../bin/agentes.sh"), "mostrar", nombre]); }
+    function leerJson(texto: string, si_falla: var): var { try { return JSON.parse(texto) ?? si_falla; } catch (e) { return si_falla; } }
+    Timer { interval: 2000; running: estado.conAgentes; repeat: true; onTriggered: { lista.running = true; estado.mirar(); } }
+    Timer { interval: 6000; running: estado.conAgentes; repeat: true; onTriggered: ghosts.running = true }
+    Process {
+        id: lista
+        property string antes
+        command: [Quickshell.shellPath("../bin/agentes.sh"), "lista"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text !== lista.antes) { lista.antes = text; estado.agentes = estado.leerJson(text, []); } // sin cambios no se redibuja
+                if (!estado.agentes.some(a => a.pane === estado.elegido)) estado.elegido = estado.agentes[0]?.pane ?? "";
+            }
+        }
+    }
+    Process { id: mirador; stdout: StdioCollector { onStreamFinished: estado.lineas = text.replace(/\n+$/, "") } }
+    Process {
+        id: ghosts
+        command: [Quickshell.shellPath("../bin/agentes.sh"), "fantasmas"]
+        stdout: StdioCollector { onStreamFinished: { estado.vuelta++; estado.fantasmas = estado.leerJson(text, []); } }
+    }
+
     function quitar(n): void { cola = cola.filter(x => x !== n); }
     function icono(n): string {
         const i = n.image || n.appIcon;
@@ -194,6 +234,7 @@ ShellRoot {
         function recibidas(): int { return estado.recibidas; }
         function historial(): void { estado.abrir("historial", estado.enfocada); }
         function media(): void { estado.abrir("media", estado.enfocada); }
+        function agentes(): void { estado.abrir("agentes", estado.enfocada); }
         function controles(): void { estado.abrir("controles", estado.enfocada); }
         function brillo(pantalla: string, valor: int): void {
             estado.anotarBrillo(pantalla, valor / 100);

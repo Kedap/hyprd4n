@@ -4,5 +4,6 @@
   // En "top", como la otra: en "bottom" los menús de la bandeja se abren detrás de las ventanas
   "modules-center": [],
   "custom/brillo": { "on-click": "quickshell -p $ESCRITORIO/shell/quickshell/isla.qml ipc call isla controles", "tooltip-format": "Volumen y brillo" },
+  "custom/agentes": { "on-click-right": "$ESCRITORIO/shell/bin/agentes.sh abrir" },
   "pulseaudio": { "on-click-right": "quickshell -p $ESCRITORIO/shell/quickshell/isla.qml ipc call isla controles" }
 }

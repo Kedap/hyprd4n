@@ -28,6 +28,8 @@ M.teclas = {
     { tecla = "SUPER + V", accion = "portapapeles" },
     { tecla = "SUPER + Period", accion = "emoji" },
     { tecla = "CTRL + ALT + Delete", accion = "sesion" },
+    { tecla = "SUPER + I", accion = "agentes" },
+    { tecla = "SUPER + O", accion = "controles" },
 
     { tecla = "SUPER + Q", accion = "cerrar" },
     { tecla = "SUPER + F", accion = "pantalla_completa" },

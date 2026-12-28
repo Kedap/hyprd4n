@@ -19,8 +19,8 @@ PanelWindow {
     // Con un panel abierto, el aviso sale en su burbuja debajo: así no te quita los controles
     readonly property bool aparte: !!raiz.aviso && aqui && !!panel
     readonly property bool conAviso: modo === "aviso" || aparte
-    readonly property bool esPanel: modo === "media" || modo === "historial" || modo === "controles"
-    readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial, controles: vControles, nivel: vNivel })[modo]
+    readonly property bool esPanel: modo === "media" || modo === "historial" || modo === "controles" || modo === "agentes"
+    readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial, controles: vControles, agentes: vAgentes, nivel: vNivel })[modo]
     // Con una sola acción, el clic es esa: así los avisos de los agentes llevan a su terminal
     readonly property var accion: {
         const a = conAviso ? raiz.aviso.actions : [];
@@ -239,7 +239,7 @@ PanelWindow {
         clip: true
         focus: true
         Keys.onEscapePressed: ventana.raiz.abierto = ""
-        Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); else if (ventana.modo === "media") vMedia.tecla(e); }
+        Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); else if (ventana.modo === "media") vMedia.tecla(e); else if (ventana.modo === "agentes") panelAgentes.tecla(e); }
         // Curva "expressive" de Material 3: se pasa un poco y vuelve
         Behavior on width { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
         Behavior on height { NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
@@ -594,6 +594,14 @@ PanelWindow {
                 }
             }
             HoverHandler { onHoveredChanged: ventana.raiz.sostener(hovered) } // para arrastrar sin prisa
+        }
+
+        // --- agentes ---
+        Cara {
+            id: vAgentes
+            implicitWidth: 500
+            implicitHeight: panelAgentes.implicitHeight + 36
+            PanelAgentes { id: panelAgentes; raiz: ventana.raiz; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 } }
         }
 
         // --- historial ---
