@@ -69,6 +69,14 @@ es pico_de_calor_no_suspende 0 "$(veces '^systemctl suspend')"
 pon 80 Discharging 95000; sleep 4
 es calor_sostenido_suspende "- 1 1" "$(clase) $(veces '^push.*95 °C') $(veces '^systemctl suspend')"
 
+# --- desde el centro de control: revisa, pregunta si falta algo y bloquea ---
+falso rofi 'cat >/dev/null; echo "rofi" >>"$TMP/log"; echo "${ELIGE:-0}"'
+panel() { HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" XDG_CONFIG_HOME="$TMP/config" XDG_CACHE_HOME="$TMP/home" HYPRLAND_INSTANCE_SIGNATURE=s \
+  HYPR_PERFIL=lite QUICKSHELL=no-existe BATERIAS="$TMP/bat" SENSORES="$TMP/hw" MOCHILA_CADA=.2 PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/controles.sh" alternar mochila; }
+nuevo; panel; es panel_enciende "mochila 0" "$(clase) $(veces ^rofi)"
+panel; sleep .3; es panel_apaga "-" "$(clase)"
+nuevo; TS=Stopped panel; es panel_pregunta_si_falta_algo "- 1" "$(clase) $(veces ^rofi)"
+
 # --- mochila-mode: la misma Mochila, por SSH ---
 modo no; ORDEN="$ROOT/bin/mochila-mode"; NTFY="$TMP/config/tmux-agent/ntfy.curl"
 falso hyprctl 'case "$*" in

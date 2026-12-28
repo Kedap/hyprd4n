@@ -31,7 +31,7 @@ ShellRoot {
         const igual = abierto === que && pantalla === donde;
         pantalla = donde;
         abierto = igual ? "" : que;
-        if (abierto === "controles") lector.running = true;
+        if (abierto === "controles") { lector.running = true; ajustador.running = true; }
     }
 
     // --- avance de la canción ---
@@ -111,6 +111,10 @@ ShellRoot {
         audio.muted = false;
         audio.volume = Math.max(0, Math.min(1, v));
     }
+    function ponerSalida(nombre: string): void {
+        const s = salidas.find(x => x.name === nombre);
+        if (s) Pipewire.preferredDefaultAudioSink = s;
+    }
     function anotarBrillo(pantalla: string, v: real): void {
         for (let i = 0; i < brillos.count; i++)
             if (brillos.get(i).pantalla === pantalla) { brillos.setProperty(i, "valor", v); return; }
@@ -154,6 +158,26 @@ ShellRoot {
         function onVolumeChanged() { avisar(); }
         function onMutedChanged() { avisar(); }
     }
+
+    // --- red, energía, luz nocturna y fondo ---
+    property var ajustes: ({})     // lo que imprime bin/controles.sh estado; null es que no lo hay
+    property string cambiando: ""  // el interruptor que se acaba de tocar
+    readonly property string mandos: Quickshell.shellPath("../bin/controles.sh")
+    function ajustar(args: var): void {
+        if (cambiador.running) return;
+        cambiando = args[1];
+        cambiador.command = [mandos, ...args];
+        cambiador.running = true;
+    }
+    function encenderMochila(): void { abierto = ""; Quickshell.execDetached([mandos, "alternar", "mochila"]); } // pregunta con rofi
+    Process { id: cambiador; onExited: { ajustador.running = false; ajustador.running = true; } }
+    Process {
+        id: ajustador
+        command: [estado.mandos, "estado"]
+        stdout: StdioCollector { onStreamFinished: { estado.ajustes = estado.leerJson(text, estado.ajustes); estado.cambiando = ""; } }
+    }
+    Timer { interval: 4000; running: estado.abierto === "controles"; repeat: true; onTriggered: if (!cambiador.running) ajustador.running = true }
+    readonly property var salidas: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
 
     // --- agentes de tmux y escritorios de hyprghost ---
     // Solo se preguntan con el panel abierto

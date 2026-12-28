@@ -546,21 +546,41 @@ PanelWindow {
             id: vControles
             property int fila: -1 // la elegida con las flechas
             onVisibleAhoraChanged: if (visibleAhora) fila = -1
-            readonly property var filas: [filaVolumen].concat(Array.from({ length: filasBrillo.count }, (_, i) => filasBrillo.itemAt(i)))
+            // Volumen y brillo se mueven con ←→; las demás filas eligen con ←→ y aplican con Enter
+            readonly property var filas: [filaInterruptores, filaVolumen, filaSalidas]
+                .concat(Array.from({ length: filasBrillo.count }, (_, i) => filasBrillo.itemAt(i)), [filaEnergia, filaFondos])
+                .filter(f => f?.visible)
             function tecla(e) {
-                const lado = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1 }[e.key], salto = { [Qt.Key_Up]: -1, [Qt.Key_Down]: 1 }[e.key];
-                if (!lado && !salto) return;
+                const lado = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1 }[e.key];
+                const salto = { [Qt.Key_Up]: -1, [Qt.Key_Backtab]: -1, [Qt.Key_Down]: 1, [Qt.Key_Tab]: 1 }[e.key];
+                const entrar = [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(e.key);
+                if (!lado && !salto && !entrar) return;
                 e.accepted = true;
                 if (salto || fila < 0) fila = Math.max(0, Math.min(filas.length - 1, fila + (salto ?? 1)));
-                if (lado) { const n = filas[fila]; n?.movido(Math.max(0, Math.min(1, n.valor + lado * (e.modifiers & Qt.ShiftModifier ? 0.1 : 0.01)))); }
+                const f = filas[fila];
+                if (entrar) f?.entrar?.();
+                else if (lado && f?.mover) f.mover(lado);
+                else if (lado) f?.movido(Math.max(0, Math.min(1, f.valor + lado * (e.modifiers & Qt.ShiftModifier ? 0.1 : 0.01))));
             }
+            readonly property var elegida: filas[fila] ?? null
             implicitWidth: 440
             implicitHeight: columna.implicitHeight + 40
             Column {
                 id: columna
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 22; rightMargin: 22 }
                 spacing: 16
-                NivelVolumen { id: filaVolumen; width: parent.width; elegido: vControles.fila === 0 }
+                Interruptores { id: filaInterruptores; raiz: ventana.raiz; width: parent.width; elegida: vControles.elegida === this }
+                NivelVolumen { id: filaVolumen; width: parent.width; elegido: vControles.elegida === this }
+                Opciones { // por dónde suena
+                    id: filaSalidas
+                    raiz: ventana.raiz
+                    width: parent.width
+                    visible: ventana.raiz.salidas.length > 1
+                    elegida: vControles.elegida === this
+                    opciones: ventana.raiz.salidas.map(s => ({ clave: s.name, texto: s.nickname || s.description || s.name }))
+                    actual: ventana.raiz.salida?.name ?? ""
+                    onElegido: clave => ventana.raiz.ponerSalida(clave)
+                }
                 Repeater {
                     id: filasBrillo
                     model: ventana.raiz.brillos
@@ -569,9 +589,21 @@ PanelWindow {
                         required property var model
                         width: columna.width
                         pantalla: model.pantalla; valor: model.valor
-                        elegido: vControles.fila === index + 1
+                        elegido: vControles.elegida === this
                     }
                 }
+                Opciones {
+                    id: filaEnergia
+                    raiz: ventana.raiz
+                    width: parent.width
+                    visible: opciones.length > 1
+                    elegida: vControles.elegida === this
+                    readonly property var nombres: ({ "power-saver": "Ahorro", balanced: "Equilibrado", performance: "Rendimiento" })
+                    opciones: (ventana.raiz.ajustes.perfiles ?? []).map(p => ({ clave: p, texto: nombres[p] ?? p }))
+                    actual: ventana.raiz.ajustes.energia ?? ""
+                    onElegido: clave => ventana.raiz.ajustar(["energia", clave])
+                }
+                Fondos { id: filaFondos; raiz: ventana.raiz; width: parent.width; elegida: vControles.elegida === this }
             }
         }
 

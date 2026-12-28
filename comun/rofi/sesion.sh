@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Menú de sesión. Lo que cierra tus ventanas pide confirmación.
+# Uso: sesion.sh [Mochila]   con Mochila, directo a encenderla (centro de control)
 set -euo pipefail
 AQUI=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 source "$AQUI/comun.sh"
@@ -15,9 +16,11 @@ if [ -n "${HYPR_PERFIL:-}" ]; then # caelestia trae el suyo
 fi
 fila() { printf "%s  <span font='Google Sans Flex,Rubik 13' rise='2pt'>%s</span>\n" "$1" "$2"; }
 
-i=$(for n in "${!nombres[@]}"; do fila "${iconos[n]}" "${nombres[n]}"; done |
-  elegir sesion -p Sesión -markup-rows -theme-str "listview { lines: ${#nombres[@]}; }") || exit $?
-accion=${nombres[i]}
+if [ "${1:-}" = Mochila ]; then accion=Mochila; else
+  i=$(for n in "${!nombres[@]}"; do fila "${iconos[n]}" "${nombres[n]}"; done |
+    elegir sesion -p Sesión -markup-rows -theme-str "listview { lines: ${#nombres[@]}; }") || exit $?
+  accion=${nombres[i]}
+fi
 
 if [[ $accion =~ ^(Salir|Reiniciar|Apagar)$ ]]; then
   seguro=$({ fila 󰜺 Cancelar; fila "${iconos[i]}" "$accion"; } |
