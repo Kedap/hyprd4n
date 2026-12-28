@@ -37,6 +37,9 @@ for f in esquema.json esquema-bloqueo.json waybar.css mako.conf hyprlock.conf ic
   [ -s "$cache/$f" ] || { "$SHELL_DIR/bin/fondo.sh" '#7173ac' >/dev/null || true; break; }
 done
 "$SHELL_DIR/bin/isla.sh" # barra y notificaciones
+if [ -n "${HYPR_EQUIPO_ERROR:-}" ]; then # cuando ya hay quien lo muestre
+  (sleep 3; notify-send -u critical 'Ajustes del equipo sin aplicar' "$HYPR_EQUIPO_ERROR") >/dev/null 2>&1 &
+fi
 
 if [ -d "$fondos" ]; then
   lanzar fish "$SHELL_DIR/../comun/wallpaper.fish" "$fondos" 10800 "$SHELL_DIR/bin/fondo.sh"

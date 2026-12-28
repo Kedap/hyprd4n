@@ -27,14 +27,16 @@ end
 
 local r -- lo registrado por el hl simulado
 local function simular()
-    r = { binds = {}, input = {}, dispositivos = {}, env = {}, exec = {}, despachos = {}, ventanas = {}, col = {}, reglas = {}, animaciones = {} }
+    r = { binds = {}, input = {}, dispositivos = {}, env = {}, exec = {}, despachos = {}, ventanas = {}, col = {}, reglas = {}, animaciones = {}, monitores = {} }
     _G.hl = setmetatable({
         config = function(c)
             for k, v in pairs(c.input or {}) do r.input[k] = v end
             if c.general then r.col = c.general.col end
             if c.decoration then r.decoracion = c.decoration end
+            if c.animations then r.animadas = c.animations.enabled end
         end,
         device = function(d) r.dispositivos[d.name] = d end,
+        monitor = function(m) r.monitores[#r.monitores + 1] = m end,
         env = function(k, v) r.env[k] = v end,
         bind = function(tecla, accion, flags)
             assert(accion ~= nil, "atajo sin acción: " .. tecla)
@@ -63,7 +65,7 @@ end
 
 local function cargar(perfil)
     simular()
-    for _, m in ipairs({ "nucleo", "especiales", "atajos", "teclado" }) do package.loaded[m] = nil end
+    for _, m in ipairs({ "nucleo", "especiales", "atajos", "teclado", "equipo" }) do package.loaded[m] = nil end
     dofile(raiz .. "/shell/" .. perfil .. ".lua")
 end
 local function cargar_lab() cargar("lab") end
@@ -242,6 +244,57 @@ return {
     assert(accion("SUPER+C")[1] == "exec")
     assert(r.input.kb_layout == "latam")
     entorno.XDG_CONFIG_HOME = nil
+end
+
+-- maquina.lua (install.sh de dotfiles) vale para los dos perfiles y gana a lite-local.lua
+local function con_equipo(texto, perfil)
+    entorno.XDG_CONFIG_HOME = tmp .. "/equipo"
+    os.execute("rm -rf '" .. tmp .. "/equipo'")
+    escribir(tmp .. "/equipo/hypr-shell/lite-local.lua", 'return { navegador = "del-local" }')
+    if texto then escribir(tmp .. "/equipo/hypr-shell/maquina.lua", texto) end
+    local ok, err = pcall(cargar, perfil)
+    entorno.XDG_CONFIG_HOME = nil
+    assert(ok, err)
+end
+
+function pruebas.equipo_maquina_gana()
+    con_equipo('return { navegador = "del-equipo", isla = true }', "lite")
+    assert(accion("SUPER+W")[2] == "del-equipo" and r.env.HYPR_ISLA == "si")
+    con_equipo('return { navegador = "del-equipo", isla = false }', "lab")
+    assert(accion("SUPER+W")[2] == "del-equipo" and r.env.HYPR_ISLA == "no")
+    con_equipo(nil, "lite")
+    assert(accion("SUPER+W")[2] == "del-local" and r.env.HYPR_ISLA == nil)
+end
+
+function pruebas.equipo_en_lab()
+    con_equipo('return { kitty_tema = "kanagawa", teclado = { kb_layout = "us" }, teclados = { ["mi-corne"] = { kb_layout = "latam" } } }', "lab")
+    assert(r.env.KITTY_TEMA_LITE == "kanagawa" and r.env.KITTY_BASE_LITE == tmp .. "/equipo/kitty")
+    assert(r.input.kb_layout == "us" and r.dispositivos["mi-corne"].kb_layout == "latam")
+    cargar_lab()
+    assert(r.env.KITTY_CONFIG_DIRECTORY == nil, "sin equipo, el lab usa la Kitty de siempre")
+end
+
+function pruebas.equipo_monitores()
+    con_equipo('return { monitores = { { output = "DP-1", mode = "2560x1440@144", position = "0x0", scale = 1 } } }', "lab")
+    assert(#r.monitores == 2 and r.monitores[1].output == "" and r.monitores[2].output == "DP-1")
+end
+
+function pruebas.equipo_animaciones()
+    con_equipo('return { animaciones = "completas" }', "lite")
+    assert(r.animaciones.windowsMove.speed == 6)
+    con_equipo('return { animaciones = "cortas" }', "lab")
+    assert(r.animaciones.windowsMove.speed == 2)
+    con_equipo("return { animaciones = false }", "lab")
+    assert(r.animadas == false)
+end
+
+-- Un archivo roto no puede dejarte sin sesión
+function pruebas.equipo_roto_no_impide_entrar()
+    for _, mal in ipairs({ "return {", "return 3", "error('x')" }) do
+        con_equipo(mal, "lite")
+        assert(accion("SUPER+Return"))
+        assert(r.env.HYPR_EQUIPO_ERROR:find("maquina.lua", 1, true))
+    end
 end
 
 function pruebas.numeros()

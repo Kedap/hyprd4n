@@ -17,7 +17,11 @@ local function leer_colores()
 end
 
 -- La lite no lleva blur ni sombras, y sus animaciones son cortas: menos GPU y batería.
-local function aspecto(c, lite)
+-- "animaciones" del equipo: "completas", "cortas" o false.
+local function aspecto(c, lite, animaciones)
+    if animaciones == false then hl.config({ animations = { enabled = false } }) end
+    local cortas = lite
+    if animaciones then cortas = animaciones == "cortas" end
     hl.config({
         general = {
             layout      = "dwindle",
@@ -60,7 +64,7 @@ local function aspecto(c, lite)
         fade             = { 6, "normal" },
         border           = { 6, "normal" },
     }) do
-        hl.animation({ leaf = hoja, enabled = true, speed = lite and math.min(a[1], 2) or a[1], bezier = a[2], style = a[3] })
+        hl.animation({ leaf = hoja, enabled = true, speed = cortas and math.min(a[1], 2) or a[1], bezier = a[2], style = a[3] })
     end
 end
 
@@ -202,6 +206,7 @@ local function reglas(lite)
 end
 
 return function(perfil, opciones)
+    opciones = opciones or {}
     -- GDM puede iniciar la sesión sin el directorio de pipx (rofi-rbw).
     local bin, path = os.getenv("HOME") .. "/.local/bin", os.getenv("PATH") or "/usr/local/bin:/usr/bin"
     if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then hl.env("PATH", path .. ":" .. bin) end
@@ -216,9 +221,9 @@ return function(perfil, opciones)
     hl.env("XCURSOR_SIZE", "24")
 
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
-    aspecto(leer_colores(), perfil == "lite")
+    aspecto(leer_colores(), perfil == "lite", opciones.animaciones)
     teclado()
-    atajos(perfil == "lite", opciones or {})
+    atajos(perfil == "lite", opciones)
     reglas(perfil == "lite")
     hl.on("hyprland.start", function() hl.exec_cmd(ESCRITORIO .. "/shell/bin/arranque.sh") end)
 end

@@ -107,8 +107,11 @@ es sin_servicios "2 0" "$(grep -c -e '^waybar ' -e '^mako ' "$TMP/log") $(grep -
 arrancado() { : >"$TMP/log"; HYPR_PERFIL=$1 HYPR_SIN_SERVICIOS=1 con "$ROOT/shell/bin/arranque.sh" >/dev/null 2>&1; sleep .5; sed -nE 's|^(mako) .*|\1|p; s|^(quickshell) -p .*/(isla)\.qml$|\2|p; s|^waybar -c .*/(config[^ ]*) .*|\1|p' "$TMP/log" | sort | xargs; }
 es lab_con_isla "config-isla.jsonc isla" "$(arrancado lab)"
 es lite_con_mako "config.jsonc mako" "$(arrancado lite)"
+es equipo_pide_isla "config-isla.jsonc isla" "$(HYPR_ISLA=si arrancado lite)"
+es equipo_quita_isla "config.jsonc mako" "$(HYPR_ISLA=no arrancado lab)"
 isla() { con "$ROOT/shell/bin/isla.sh" "$@" >/dev/null 2>"$TMP/err"; local rc=$?; sleep .4; return $rc; }
 HYPR_PERFIL=lite isla si; es lite_con_isla_si_la_pides "config-isla.jsonc isla" "$(arrancado lite)"
+es tu_eleccion_gana_al_equipo "config-isla.jsonc isla" "$(HYPR_ISLA=no arrancado lite)"
 HYPR_PERFIL=lab isla no; es lab_sin_isla_si_la_quitas "config.jsonc mako" "$(arrancado lab)"
 isla quizas; es isla_opcion_rara "2 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"
 (unset HYPRLAND_INSTANCE_SIGNATURE; isla si); es isla_fuera_de_hyprland "1 no" "$? $(cat "$TMP/home/.config/hypr-shell/isla")"

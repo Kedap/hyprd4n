@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Barra y notificaciones, con la isla de Quickshell (~110 MB más) o con mako.
 # Uso: isla.sh si|no  cambia al momento y lo recuerda en este equipo
-#      isla.sh        arranca lo elegido; sin elegir, isla en el lab y mako en la lite
+#      isla.sh        arranca lo elegido; si no, lo que diga el equipo (HYPR_ISLA, de
+#                     maquina.lua); si no, isla en el lab y mako en la lite
 SHELL_DIR=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 cache="$HOME/.cache/hypr-shell"
 opcion="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-shell/isla"
@@ -32,6 +33,7 @@ case "${1:-}" in
 esac
 
 isla=$(cat "$opcion" 2>/dev/null)
+isla=${isla:-${HYPR_ISLA:-}}
 if [ -z "$isla" ] && [ "${HYPR_PERFIL:-}" = lab ]; then isla=si; fi
 barra=config.jsonc
 if [ "$isla" = si ] && command -v "${QUICKSHELL:-quickshell}" >/dev/null; then
