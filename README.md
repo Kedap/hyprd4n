@@ -131,6 +131,7 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+H | lanzador |
 | Super+G | chats de WhatsApp |
 | Super+A | agendar una reunión |
+| Super+I · Super+O | panel de agentes · centro de control (los dos necesitan la isla) |
 
 ## Menús de rofi
 
@@ -266,6 +267,13 @@ Para quitar solo la entrada lite, ejecuta
   `rbw login`. Esos datos no van en el repo.
 - **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Sin ellos
   queda un color liso. Hay una colección en `wallpapers/` de [dotfiles](https://github.com/Kedap/dotfiles).
+
+### Ajustes por equipo
+
+Las dos sesiones leen `~/.config/hypr-shell/maquina.lua`: monitores, teclado, navegador, editor, tema de
+Kitty, animaciones e isla. Mis equipos y la tabla de opciones están en
+[dotfiles](https://github.com/Kedap/dotfiles/tree/main/maquinas), con un instalador que lo enlaza todo. Sin ese
+archivo la lite acepta `lite-local.lua`. Si tiene un error, la sesión abre igual y te avisa.
 
 ### PC del trabajo
 
@@ -440,10 +448,23 @@ mako y el reloj de waybar, como en la lite.
 | --- | --- |
 | Clic en el reloj | historial, con botones para silenciar y borrar |
 | Clic en la canción | carátula, controles, avance y letra; el clic central pausa. Se adelanta arrastrando la baya, con ←→ (5 s) o con un clic en un verso; Espacio pausa |
-| Clic en el sol | volumen y brillo de cada pantalla: se arrastra a Pac-Man, o rueda (2 en 2), o flechas (1 en 1; con Shift, 10); clic en el altavoz silencia |
+| Clic en el sol, o Super+O | centro de control. Volumen y brillo de cada pantalla: se arrastra a Pac-Man, o rueda (2 en 2), o flechas (1 en 1; con Shift, 10); clic en el altavoz silencia |
 | Cambiar volumen o brillo | la isla lo enseña un momento; también se puede arrastrar ahí |
 | Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
 | Escape o clic fuera | cierra el panel |
+
+**Centro de control:** WiFi, Bluetooth, luz cálida, Mochila, salida de audio (si hay más de una), perfil
+de energía y los fondos del día o de la noche. Tab o ↑↓ cambian de fila, ←→ eligen y Enter aplica. Lo que
+el equipo no tiene no aparece (`shell/bin/controles.sh`).
+
+**Agentes** (Super+I, o clic derecho en el módulo de la barra): quién espera, terminó o trabaja, su proyecto y
+rama, cuánto lleva y sus últimas líneas. Enter o un clic te llevan a su pane. Abajo salen los escritorios de
+[hyprghost](https://github.com/Kedap/hyprghost) abiertos; un clic enseña o esconde el suyo.
+
+**Próxima reunión:** desde una hora antes sale junto al reloj, con un botón para entrar si es de Meet, Zoom, Teams,
+Webex, Jitsi o Whereby. Se lee de Thunderbird sin modificarlo (`shell/bin/proxima.py`), y hace falta que guarde
+copia: clic derecho en el calendario → Propiedades → **Soporte sin conexión**. Se actualiza mientras Thunderbird
+esté abierto.
 
 Con un panel abierto, los avisos salen en una burbuja debajo y no te quitan los controles.
 
@@ -456,7 +477,8 @@ duración sale de LRCLIB y el avance lo cuenta la isla (por eso lleva «~»). Si
 del reproductor, toca el verso que suena para volver a cuadrarlo.
 
 `shell/bin/isla.sh si` o `no` la enciende o la quita al momento y lo recuerda en ese
-equipo (`~/.config/hypr-shell/isla`). Sin elegir: sí en el lab, no en la lite.
+equipo (`~/.config/hypr-shell/isla`). Sin elegir vale `isla` de los ajustes del equipo; si
+tampoco está: sí en el lab, no en la lite.
 
 Las bolitas que se come Pac-Man son el tiempo que le queda al aviso; con el puntero encima se
 detiene. Los avisos de los agentes van en lila y un clic lleva a su terminal; el rojo queda

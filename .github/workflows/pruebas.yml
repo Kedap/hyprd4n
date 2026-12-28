@@ -1,0 +1,24 @@
+name: pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    timeout-minutes: 15
+    steps:
+      - name: Programas
+        run: |
+          dnf -y install 'dnf-command(copr)' git
+          dnf -y copr enable lionheartp/Hyprland # matugen
+          dnf -y install --setopt=install_weak_deps=False lua jq tmux fish ImageMagick matugen libxkbcommon-utils curl \
+            python3-gobject python3-dateutil at-spi2-core rofi libnotify procps-ng psmisc util-linux diffutils findutils which hostname gawk bc
+      - uses: actions/checkout@v4
+      - name: Pruebas
+        run: tests/todas.sh

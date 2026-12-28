@@ -265,6 +265,20 @@ PanelWindow {
                     }
                     TapHandler { onTapped: ventana.raiz.abrir("historial", ventana.screen.name) }
                 }
+                Row { // la cámara abre la videollamada
+                    visible: ventana.raiz.conReunion
+                    spacing: 7
+                    Letra { text: ventana.raiz.reunion?.titulo ?? ""; width: Math.min(implicitWidth, 170); anchors.verticalCenter: parent.verticalCenter }
+                    Letra { text: ventana.raiz.cuando; color: ventana.raiz.faltan <= 10 ? ventana.raiz.tema.mantequilla : ventana.raiz.tema.suave; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                    Rectangle {
+                        visible: !!ventana.raiz.reunion?.enlace
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 34; height: 24; radius: 12
+                        color: ventana.raiz.tema.acento
+                        Text { anchors.centerIn: parent; text: "󰕧"; color: ventana.raiz.tema.sobreAcento; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 16 } }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ventana.raiz.entrarAReunion() }
+                    }
+                }
                 Row {
                     visible: ventana.raiz.reproductor !== null
                     spacing: 7

@@ -21,7 +21,8 @@ posterior, con config en Lua) y si ya hay algo en las rutas que vas a escribir.
 | Distribución del teclado y excepciones por teclado | `comun/teclado.lua`, `shell/lite.lua` |
 | Atajos; el foco con D/R/T/N es para Dvorak (en QWERTY, H/J/K/L choca con Super+H y Super+L) | `comun/atajos.lua` |
 | Apps de comunicación, música y monitor | `shell/especiales.lua` (en caelestia, `caelestia/cli.json`) |
-| Navegador, editor, archivos | `acciones` en `shell/nucleo.lua` |
+| Navegador, editor, monitores, tema de Kitty, animaciones, isla | `~/.config/hypr-shell/maquina.lua` (`shell/equipo.lua`) |
+| Archivos y las demás acciones | `acciones` en `shell/nucleo.lua` |
 | Carpeta de proyectos (`~/Documentos/repos`) | `comun/rofi/proyectos.sh` |
 
 Las pruebas comprueban varios de esos valores. Si cambias uno a propósito, actualiza su prueba.
@@ -41,9 +42,7 @@ Las pruebas comprueban varios de esos valores. Si cambias uno a propósito, actu
 
 ```sh
 for p in lab lite; do Hyprland --verify-config --config "$PWD/shell/$p.lua" | tail -1; done   # config ok
-for t in tests/*.test.sh; do bash "$t" >/dev/null || echo "falla $t"; done
-for t in tests/*.test.lua; do lua "$t" >/dev/null || echo "falla $t"; done
-for t in tests/*.test.py; do /usr/bin/python3 "$t" >/dev/null || echo "falla $t"; done
+tests/todas.sh   # o tests/todas.sh tests/lab.test.lua
 ```
 
 Para ver cómo queda sin quitarle la pantalla a nadie, usa

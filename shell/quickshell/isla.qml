@@ -179,6 +179,20 @@ ShellRoot {
     Timer { interval: 4000; running: estado.abierto === "controles"; repeat: true; onTriggered: if (!cambiador.running) ajustador.running = true }
     readonly property var salidas: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
 
+    // --- próxima reunión, de la copia de Thunderbird ---
+    property var reunion: null     // { titulo, inicio, fin, enlace }
+    readonly property int faltan: reunion ? Math.ceil((reunion.inicio - ahora.getTime() / 1000) / 60) : 0
+    readonly property bool conReunion: !!reunion && faltan <= 60 && ahora.getTime() / 1000 < reunion.fin
+    readonly property string cuando: faltan > 0 ? "en " + faltan + " min" : "ahora"
+    function entrarAReunion(): void { Quickshell.execDetached([Quickshell.shellPath("../bin/proxima.py"), "abrir"]); }
+    Process {
+        id: calendario
+        command: [Quickshell.shellPath("../bin/proxima.py")]
+        stdout: StdioCollector { onStreamFinished: estado.reunion = estado.leerJson(text, null) }
+    }
+    onAhoraChanged: calendario.running = true // cada minuto, con el reloj
+    Component.onCompleted: calendario.running = true
+
     // --- agentes de tmux y escritorios de hyprghost ---
     // Solo se preguntan con el panel abierto
     property var agentes: []
