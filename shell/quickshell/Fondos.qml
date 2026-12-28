@@ -6,6 +6,7 @@ ListView {
     id: tira
     required property var raiz
     property bool elegida: false
+    property bool abierto: false   // en este monitor
     readonly property var fondos: raiz.ajustes.fondos ?? []
     visible: fondos.length > 0
     height: 74
@@ -13,7 +14,7 @@ ListView {
     spacing: 8
     clip: true
     // Las miniaturas se cargan al asomarse, y se sueltan al cerrar el panel
-    model: raiz.abierto === "controles" ? fondos.length : 0
+    model: abierto ? fondos.length : 0
     cacheBuffer: 0
     property int cual: 0
     onElegidaChanged: if (elegida) { cual = Math.max(0, fondos.indexOf(raiz.ajustes.fondo)); positionViewAtIndex(cual, ListView.Center); }

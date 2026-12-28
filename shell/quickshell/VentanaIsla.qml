@@ -617,7 +617,7 @@ PanelWindow {
                     actual: ventana.raiz.ajustes.energia ?? ""
                     onElegido: clave => ventana.raiz.ajustar(["energia", clave])
                 }
-                Fondos { id: filaFondos; raiz: ventana.raiz; width: parent.width; elegida: vControles.elegida === this }
+                Fondos { id: filaFondos; raiz: ventana.raiz; abierto: vControles.visibleAhora; width: parent.width; elegida: vControles.elegida === this }
             }
         }
 
