@@ -394,9 +394,9 @@ y `mochila-mode test` manda un aviso.
 
 La pantalla se bloquea a los 5 minutos y antes de suspender; se apaga a los 5:30.
 No suspende sola. Muestra tu foto (`~/.face`), la distribución del teclado y una línea con la
-batería, el modo activo y cuántos agentes esperan o terminaron. En el lab añade la
-canción (álbum, avance y controles), cuánto falta para la próxima reunión y el número de
-notificaciones nuevas; nunca el título de la reunión ni el contenido de los avisos.
+batería, el modo activo y cuántos agentes esperan o terminaron. Con Quickshell añade la
+canción (álbum, avance y controles), la próxima reunión con su título y su hora, y el número de
+notificaciones nuevas, nunca su contenido.
 
 Cada letra entra como un polígono distinto (`shell/quickshell/bloqueo.qml`, con
 `qt6-m3shapes`). Si Quickshell no carga o se cae, la pantalla sigue cerrada y entra

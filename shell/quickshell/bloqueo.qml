@@ -1,5 +1,5 @@
 //@ pragma ShellId hypr-bloqueo
-// Bloqueo del lab. Lo abre bin/bloquear.sh y termina al desbloquear. Si se cae,
+// Pantalla de bloqueo. Lo abre bin/bloquear.sh y termina al desbloquear. Si se cae,
 // Hyprland deja la pantalla cerrada y bloquear.sh pone hyprlock.
 import QtQuick
 import QtQuick.Effects
@@ -23,9 +23,7 @@ ShellRoot {
     property string info: ""       // batería, modo y agentes
     property int antes: -1         // notificaciones recibidas antes de bloquear
     property int nuevas: 0
-    readonly property bool lab: Quickshell.env("HYPR_PERFIL") === "lab"
     readonly property var reproductor: {
-        if (!lab) return null;
         const con = Mpris.players.values.filter(p => p.trackTitle);
         return con.find(p => p.isPlaying) ?? con[0] ?? null;
     }
@@ -47,24 +45,20 @@ ShellRoot {
     Timer { id: preguntar; interval: 400; onTriggered: avisos.running = true } // la isla también espera a que lleguen los datos
     Timer { interval: 1000; running: estado.reproductor !== null; repeat: true; triggeredOnStart: true; onTriggered: estado.medir() }
 
-    // --- próxima reunión: cuándo, nunca cuál; esto lo lee cualquiera que pase ---
-    property var reuniones: []
-    readonly property string reunion: {
-        const s = reloj.date.getTime() / 1000;
-        const l = reuniones.filter(r => s < r.fin && r.inicio - s <= 3600);
-        if (!l.length) return "";
-        const que = l.length === 1 ? "Reunión" : l.length + " reuniones";
-        const falta = Math.ceil((Math.min(...l.map(r => r.inicio)) - s) / 60);
+    // --- próxima reunión: desde una hora antes ---
+    property var reuniones: []     // [{ titulo, inicio, fin }]: varias solo si coinciden
+    readonly property var cercanas: reuniones.filter(r => reloj.date.getTime() / 1000 < r.fin && r.inicio - reloj.date.getTime() / 1000 <= 3600).slice(0, 3)
+    function cuando(r: var): string {
+        const falta = Math.ceil((r.inicio - reloj.date.getTime() / 1000) / 60);
         const hora = t => Qt.formatTime(new Date(t * 1000), "HH:mm");
-        return falta > 0 ? que + " en " + falta + " min, a las " + hora(Math.min(...l.map(r => r.inicio)))
-            : que + " ahora, hasta las " + hora(Math.max(...l.map(r => r.fin)));
+        return falta > 0 ? "en " + falta + " min, a las " + hora(r.inicio) : "ahora, hasta las " + hora(r.fin);
     }
     Process {
         id: calendario
         command: [Quickshell.shellPath("../bin/proxima.py")]
         stdout: StdioCollector { onStreamFinished: { try { estado.reuniones = JSON.parse(text) ?? []; } catch (e) { estado.reuniones = []; } } }
     }
-    Timer { interval: 60000; running: estado.lab; repeat: true; triggeredOnStart: true; onTriggered: calendario.running = true }
+    Timer { interval: 60000; running: true; repeat: true; triggeredOnStart: true; onTriggered: calendario.running = true }
 
     readonly property bool comprobando: pam.active
     readonly property Colores tema: Colores { nombre: "esquema-bloqueo" }
@@ -133,7 +127,7 @@ ShellRoot {
             }
         }
     }
-    Timer { interval: 10000; running: estado.lab; repeat: true; triggeredOnStart: true; onTriggered: avisos.running = true }
+    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: avisos.running = true }
     SystemClock { id: reloj; precision: SystemClock.Minutes }
 
     WlSessionLock {
@@ -184,25 +178,40 @@ ShellRoot {
                 MouseArea { anchors.fill: parent; cursorShape: estado.reproductor ? Qt.ArrowCursor : Qt.BlankCursor; onClicked: todo.forceActiveFocus() }
 
                 Column {
+                    id: centro
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -30
+                    // Sube si hace falta: la música nunca tapa la contraseña ni su aviso
+                    anchors.verticalCenterOffset: Math.min(-30, (superficie.height - height) / 2 - abajo.height - 26 - 12)
                     Letra { text: Qt.formatTime(reloj.date, "HH:mm"); color: estado.tema.acento; font { pixelSize: Math.min(208, superficie.height * 0.2); variableAxes: ({ "ROND": 100, "wdth": 125, "wght": 700 }) } } // redondo, como Pac-Man
                     Letra { text: reloj.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM"); color: estado.tema.suave; font.pixelSize: 23 }
                     Item { width: 1; height: 14; visible: cita.visible }
-                    Row {
+                    Column {
                         id: cita
-                        visible: estado.reunion !== ""
+                        visible: estado.cercanas.length > 0
                         anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: 9
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "󰃭"; color: estado.tema.acento; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 19 } }
-                        Letra { anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter } text: estado.reunion; font.pixelSize: 17 }
+                        spacing: 6
+                        Repeater {
+                            model: estado.cercanas
+                            Row {
+                                id: reunion
+                                required property var modelData
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                spacing: 9
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "󰃭"; color: estado.tema.acento; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 19 } }
+                                Letra { anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter } text: reunion.modelData.titulo; width: Math.min(implicitWidth, 380); elide: Text.ElideRight; font.pixelSize: 17 }
+                                Letra { anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter } text: estado.cuando(reunion.modelData); color: estado.tema.suave; font.pixelSize: 16 }
+                            }
+                        }
                     }
                     Item { width: 1; height: 30 }
                     Image { // sin ~/.face no ocupa sitio
                         anchors.horizontalCenter: parent.horizontalCenter
                         source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/avatar.png"
                         visible: status === Image.Ready
+                        width: superficie.height < 900 ? 110 : cita.visible ? 160 : 220
+                        height: width
                         sourceSize { width: 220; height: 220 }
+                        smooth: true; mipmap: true
                     }
                     Item { width: 1; height: 28 }
 
@@ -307,6 +316,7 @@ ShellRoot {
                 }
 
                 Column {
+                    id: abajo
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 26 }
                     spacing: 10
                     Rectangle {
