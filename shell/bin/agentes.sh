@@ -34,7 +34,7 @@ case $orden in
           case ${c[3]} in claude) nombre=Claude ;; codex) nombre=Codex ;; *) continue ;; esac
         fi
         raiz=$(git -C "$ruta" rev-parse --show-toplevel 2>/dev/null)
-        rama=$(git -C "$ruta" symbolic-ref --short -q HEAD || git -C "$ruta" rev-parse --short HEAD 2>/dev/null)
+        rama=$(git -C "$ruta" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$ruta" rev-parse --short HEAD 2>/dev/null)
         jq -nc --arg pane "${c[0]}" --arg estado "${estado:-idle}" --arg desde "${c[2]}" --arg agente "${nombre:-Agente}" \
           --arg proyecto "$(basename "${raiz:-$ruta}")" --arg rama "$rama" --arg titulo "${c[*]:6}" \
           '$ARGS.named | .desde |= (tonumber? // 0)'

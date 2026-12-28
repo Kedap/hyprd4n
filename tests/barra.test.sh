@@ -59,6 +59,7 @@ pon "${Q[0]}" working Claude; tmux set-option -p -t "${Q[0]}" @agent_since 100; 
 pon "${Q[1]}" blocked Codex; tmux set-option -p -t "${Q[1]}" @agent_since 200
 sleep .3
 es lista_por_urgencia 'Codex blocked suelto  200|Claude working proyecto uno feat/<b>"x" 100' "$(lista | jq -r '.[] | "\(.agente) \(.estado) \(.proyecto) \(.rama) \(.desde)"' | paste -sd'|')"
+es lista_sin_ruido "" "$(lista 2>&1 >/dev/null)"
 es lista_titulo_tal_cual 'arregla "<b>' "$(lista | jq -r '.[1].titulo')"
 es ver_ultimas_lineas 'primera|ultima linea' "$("$BIN/agentes.sh" ver "${Q[0]}" | paste -sd'|')"
 es ver_solo_panes "2 2" "$("$BIN/agentes.sh" ver 't:0' >/dev/null 2>&1; echo -n "$? "; "$BIN/agentes.sh" ver '%1;x' >/dev/null 2>&1; echo $?)"
