@@ -68,4 +68,36 @@ pon 80 Discharging 95000; sleep .3; pon 80 Discharging 50000; sleep 1.2
 es pico_de_calor_no_suspende 0 "$(veces '^systemctl suspend')"
 pon 80 Discharging 95000; sleep 4
 es calor_sostenido_suspende "- 1 1" "$(clase) $(veces '^push.*95 °C') $(veces '^systemctl suspend')"
+
+# --- mochila-mode: la misma Mochila, por SSH ---
+modo no; ORDEN="$ROOT/bin/mochila-mode"; NTFY="$TMP/config/tmux-agent/ntfy.curl"
+falso hyprctl 'case "$*" in
+  "instances -j") cat "$TMP/instancias" ;;
+  "--instance s eval "*"modo.sh"*mochila*) echo sesion >>"$TMP/log"; [ -n "$SIN_BLOQUEO" ] || echo "1 mochila" >"$XDG_RUNTIME_DIR/hypr-modo-s" ;;
+esac'
+falso systemd-run 'echo "run $*" >>"$TMP/log"; case "$*" in *--on-active*) ;; *) : >"$TMP/unidad" ;; esac'
+falso systemctl 'case "$*" in *is-active*) [ -e "$TMP/unidad" ] ;; *stop*mochila.service*) rm -f "$TMP/unidad" ;; esac'
+orden() { XDG_RUNTIME_DIR="$TMP/run" XDG_CONFIG_HOME="$TMP/config" XDG_CACHE_HOME="$TMP/home" PATH="$TMP/bin:$PATH" bash "$ORDEN" "$@" 2>&1; }
+echo '[{"instance":"oculta","time":9},{"instance":"s","time":1}]' >"$TMP/instancias"; : >"$TMP/log"
+
+es on_usa_la_sesion "0 1 0" "$(orden on >/dev/null; echo "$? $(veces ^sesion) $(veces ^run)")"
+es status_en_la_sesion "0 activa (escritorio)" "$(o=$(orden status); echo "$? $o")"
+orden off >/dev/null; es off_en_la_sesion "3 apagada" "$(o=$(orden status); echo "$? $o")"
+es on_si_no_bloquea_falla 1 "$(SIN_BLOQUEO=1 MOCHILA_ESPERA=1 orden on >/dev/null; echo $?)"
+: >"$TMP/log"; orden on 30 >/dev/null; es on_con_tiempo 1 "$(veces '^run .*--on-active=30m.* off$')"; orden off >/dev/null
+
+echo '[]' >"$TMP/instancias"; : >"$TMP/log"
+es on_sin_escritorio "0 1" "$(orden on >/dev/null; echo "$? $(veces '^run .*handle-lid-switch')")"
+es status_sin_escritorio "0 activa (sin escritorio)" "$(o=$(orden status); echo "$? $o")"
+orden off >/dev/null; es off_sin_escritorio 3 "$(orden status >/dev/null; echo $?)"
+es minutos_raros "2 2 2" "$(for m in 0 1000 '5;ls'; do orden on "$m" >/dev/null; echo $?; done | xargs)"
+
+# El tema de la versión anterior pasa al único archivo, sin enseñarlo ni pisar uno que ya exista
+rm -r "$TMP/config/tmux-agent"; mkdir -p "$TMP/config/mochila-mode"; viejo=mochila-$(printf 'a%.0s' {1..48})
+echo "$viejo" >"$TMP/config/mochila-mode/topic"
+es migra_tema "0  600 url = \"https://ntfy.sh/$viejo\"" "$(o=$(orden migrar); echo "$? $o $(stat -c %a "$NTFY") $(cat "$NTFY")")"
+echo 'url = "https://ntfy.sh/otro"' >"$NTFY"; orden migrar; es migrar_no_pisa 'url = "https://ntfy.sh/otro"' "$(cat "$NTFY")"
+es topic_lo_dice otro "$(orden topic)"
+rm -r "$TMP/config/tmux-agent" "$TMP/config/mochila-mode"
+es topic_lo_crea "si 600" "$(orden topic | grep -qE '^agentes-[a-f0-9]{48}$' && echo si) $(stat -c %a "$NTFY")"
 exit $fails

@@ -17,6 +17,10 @@ trap cleanup EXIT
 
 # --- stubs -------------------------------------------------------------------
 mkdir -p "$TMP/bin" "$TMP/cache"
+cat >"$TMP/bin/systemctl" <<'STUB'
+#!/bin/sh
+[ "$*" = '--user --quiet is-active mochila.service' ] && [ "${MOCHILA_ACTIVE:-0}" = 1 ]
+STUB
 cat >"$TMP/bin/notify-send" <<'STUB'
 #!/bin/sh
 echo "$*" >>"$TMP/notify.log"
@@ -94,6 +98,13 @@ printf '#!/bin/sh\necho "$*" >>"$TMP/curl.log"; exit ${CURL_RC:-0}\n' >"$TMP/bin
 mkdir -p "$TMP/config/tmux-agent"; : >"$TMP/config/tmux-agent/ntfy.curl"
 "$AGENT" push hola; check push_llega "0 1" "$? $(grep -c -- '--data-binary hola' "$TMP/curl.log")"
 CURL_RC=22 "$AGENT" push hola; check push_falla 22 $?
+# La Mochila sin escritorio también cuenta como «no lo estoy viendo», y llega un solo aviso
+export FAKE_FLAGS="attached,focused,UTF-8"
+: >"$TMP/curl.log"; set_state working; hook blocked Codex; sleep .5
+check con_foco_no_publica 0 "$(wc -l <"$TMP/curl.log")"
+export MOCHILA_ACTIVE=1; set_state working; hook blocked Codex; hook blocked Codex; sleep .5
+check mochila_un_solo_aviso 1 "$(grep -c 'Codex necesita tu respuesta' "$TMP/curl.log")"
+unset MOCHILA_ACTIVE; export FAKE_FLAGS=""
 rm -r "$TMP/config/tmux-agent" "$TMP/bin/curl"
 
 set_state working; reset_notify

@@ -1,29 +1,76 @@
-#!/bin/bash
-# Modo temporal para trabajar por SSH con la tapa cerrada.
+#!/usr/bin/env bash
+# La Mochila desde la terminal o por SSH. Con el escritorio abierto es la misma del menú de
+# sesión (shell/bin/modo.sh): bloquea y vigila batería y calor. Sin él, solo impide suspender.
+# Uso: mochila-mode on [minutos] | off | status
+#      mochila-mode topic    dice el tema de ntfy, y lo crea si falta. Es como una contraseña
+#      mochila-mode test     manda un aviso de prueba al teléfono
+#      mochila-mode migrar   pasa el tema de la versión anterior al archivo que se usa ahora
+set -uo pipefail
 
-unit=mochila-mode.service
+yo=$(readlink -f "$0")
+aqui=${yo%/*}
+modo="$aqui/../shell/bin/modo.sh"
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+ntfy="$config/tmux-agent/ntfy.curl"
+run=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+# La primera que se abrió: hyprghost crea otras dentro de ella
+sesion=$(hyprctl instances -j 2>/dev/null | jq -r 'sort_by(.time)[0].instance // empty' 2>/dev/null)
+
+en_sesion() { [ -n "$sesion" ] && grep -qs ' mochila$' "$run/hypr-modo-$sesion"; }
+sin_escritorio() { systemctl --user --quiet is-active mochila.service; }
+apagar() {
+  systemctl --user stop mochila-fin.timer 2>/dev/null
+  if en_sesion; then HYPRLAND_INSTANCE_SIGNATURE=$sesion "$modo" no; rm -f "$run/hypr-modo-$sesion"; fi
+  if sin_escritorio; then systemctl --user stop mochila.service; fi
+}
+guardar() { # TEMA: nunca lo imprime
+  (umask 077; mkdir -p "${ntfy%/*}" && set -o noclobber && printf 'url = "https://ntfy.sh/%s"\n' "$1" >"$ntfy") 2>/dev/null
+}
+migrar() {
+  local tema
+  [ ! -e "$ntfy" ] || return 0
+  read -r tema 2>/dev/null <"$config/mochila-mode/topic" || return 0
+  [[ $tema =~ ^mochila-[a-f0-9]{48}$ ]] && guardar "$tema"
+}
+
 case "${1:-status}" in
   on)
-    minutes=${2:-30}
-    if [[ ! $minutes =~ ^[1-9][0-9]{0,2}$ || $# -gt 2 ]]; then
+    minutos=${2:-}
+    if [ $# -gt 2 ] || { [ $# = 2 ] && [[ ! $minutos =~ ^[1-9][0-9]{0,2}$ ]]; }; then
       echo 'Indica una duración de 1 a 999 minutos.' >&2
       exit 2
     fi
-    ip=$(tailscale ip -4) && [[ -n $ip ]] || {
-      echo 'Tailscale no devolvió una IPv4. Revisa tailscale status.' >&2
-      exit 1
-    }
-    systemd-run --user --unit="$unit" --collect --service-type=notify \
-      --property=NotifyAccess=all --property=TimeoutStartSec=10s \
-      systemd-inhibit --what=handle-lid-switch:sleep:idle --mode=block \
-      --who=mochila-mode --why='Trabajo remoto con la tapa cerrada' \
-      /bin/sh -c 'systemd-notify --ready && exec sleep "$1"' sh "${minutes}m" || exit 1
-    printf 'Modo mochila activo por %s min. IP de Tailscale: %s\n' "$minutes" "$ip"
+    if [ -n "$sesion" ]; then
+      # Lo lanza Hyprland, para que la pantalla de bloqueo tenga su entorno
+      hyprctl --instance "$sesion" eval "hl.exec_cmd([[\"$modo\" mochila]])" >/dev/null
+      for _ in $(seq $((${MOCHILA_ESPERA:-8} * 5))); do en_sesion && break; sleep .2; done
+      en_sesion || { echo 'La pantalla no se bloqueó: la Mochila sigue apagada.' >&2; exit 1; }
+    elif ! sin_escritorio; then
+      systemd-run --user --quiet --collect --unit=mochila.service \
+        systemd-inhibit --no-ask-password --what=handle-lid-switch:sleep:idle --who=Mochila \
+        --why='Trabajo remoto con la tapa cerrada' sleep infinity || exit 1
+      sleep .3
+      sin_escritorio || { echo 'systemd no permitió la Mochila.' >&2; exit 1; }
+    fi
+    systemctl --user stop mochila-fin.timer 2>/dev/null
+    if [ -n "$minutos" ]; then
+      systemd-run --user --quiet --collect --unit=mochila-fin "--on-active=${minutos}m" "$yo" off || exit 1
+    fi
+    echo "Mochila encendida${minutos:+ por $minutos min}."
     ;;
-  off) systemctl --user stop "$unit" ;;
-  status) systemctl --user is-active "$unit" ;;
-  *)
-    echo 'Uso: mochila-mode on [minutos] | status | off' >&2
-    exit 2
+  off) apagar ;;
+  status)
+    if en_sesion; then echo 'activa (escritorio)'
+    elif sin_escritorio; then echo 'activa (sin escritorio)'
+    else echo apagada; exit 3; fi
     ;;
+  migrar) migrar ;;
+  topic)
+    migrar
+    [ -e "$ntfy" ] || guardar "agentes-$(od -An -v -N24 -tx1 /dev/urandom | tr -d ' \n')"
+    sed -n 's|^url = "https://ntfy.sh/\(.*\)"$|\1|p' "$ntfy"
+    ;;
+  test) "$aqui/tmux-agent" push 'Mochila: aviso de prueba' || { echo 'No llegó. Revisa el tema con: mochila-mode topic' >&2; exit 1; } ;;
+  *) echo 'Uso: mochila-mode on [minutos] | off | status | topic | test | migrar' >&2; exit 2 ;;
 esac

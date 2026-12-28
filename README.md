@@ -360,7 +360,7 @@ sudo systemctl enable --now sshd tailscaled
 # El punto de acceso del teléfono: que se conecte solo y no duerma el wifi
 nmcli connection modify NOMBRE connection.autoconnect yes connection.autoconnect-priority 10 802-11-wireless.powersave 2
 # Los hooks de los agentes usan esta ruta
-mkdir -p ~/.local/bin && ln -sf "$PWD/bin/tmux-agent" ~/.local/bin/tmux-agent
+mkdir -p ~/.local/bin && ln -sf "$PWD"/bin/{tmux-agent,mochila-mode} ~/.local/bin/
 # Avisos: elige un tema largo e imposible de adivinar; quien lo sepa puede leerlos
 mkdir -p ~/.config/tmux-agent
 echo "url = \"https://ntfy.sh/agentes-$(head -c 15 /dev/urandom | base32 | tr A-Z a-z)\"" > ~/.config/tmux-agent/ntfy.curl
@@ -374,12 +374,13 @@ suscríbete al mismo tema; en Android basta con escanear este código:
 sed -n 's/^url = "https\(.*\)"$/ntfy\1/p' ~/.config/tmux-agent/ntfy.curl | tr -d '\n' | qrencode -t ansiutf8
 ```
 
- `shell/bin/modo.sh revisar`
+`shell/bin/modo.sh revisar`
 lo prueba todo sin activar nada.
 
-`mochila-mode on 30` (`bin/`) es aparte: ignora la tapa durante unos minutos y
-funciona sin escritorio, pero no bloquea, no vigila batería ni temperatura, y no avisa si la
-terminal del agente tiene el foco.
+Desde la terminal o por SSH es la misma: `mochila-mode on`, `on 30` (minutos), `off` y
+`status`. Si no hay un Hyprland abierto solo impide que la laptop se suspenda: no hay nada que
+bloquear, y no vigila batería ni temperatura. `mochila-mode topic` crea el tema de ntfy por ti
+y `mochila-mode test` manda un aviso.
 
 ### Bloqueo
 
