@@ -2,7 +2,17 @@
 local ESCRITORIO = debug.getinfo(1, "S").source:match("^@(.*)/shell/[^/]+$")
 package.path = ESCRITORIO .. "/shell/?.lua;" .. ESCRITORIO .. "/comun/?.lua;" .. package.path
 
-require("nucleo")("lite")
+local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+local ruta = config .. "/hypr-shell/lite-local.lua"
+local opciones = {}
+local archivo = io.open(ruta, "r")
+if archivo then
+    archivo:close()
+    opciones = assert(dofile(ruta), "lite-local.lua debe devolver una tabla")
+end
+
+require("nucleo")("lite", opciones)
+if opciones.teclado then hl.config({ input = opciones.teclado }) end
 
 -- La distribución de ML4W en el teclado del trabajo, directo o con input-remapper.
 for _, nombre in ipairs({

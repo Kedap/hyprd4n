@@ -188,8 +188,7 @@ function pruebas.bloquear_con_la_pantalla_bloqueada()
     error("nadie registra SUPER+L")
 end
 
--- La lite abre Firefox Developer Edition: "firefox-devedition" en el RPM de Mozilla,
--- "firefox-developer-edition" en Arch. Si falta, avisa en vez de no hacer nada.
+-- La lite reconoce Firefox y las dos variantes del nombre de Firefox Developer Edition.
 function pruebas.navegador()
     local function abre(perfil, instalado)
         cargar(perfil)
@@ -207,7 +206,28 @@ function pruebas.navegador()
     assert(abre("lab", "librewolf") == "librewolf")
     assert(abre("lite", "firefox-devedition") == "firefox-devedition")
     assert(abre("lite", "firefox-developer-edition") == "firefox-developer-edition")
+    assert(abre("lite", "firefox") == "firefox")
     assert(abre("lite", "librewolf") == "notify-send")
+end
+
+function pruebas.opciones_locales_lite()
+    entorno.XDG_CONFIG_HOME = tmp .. "/local"
+    escribir(entorno.XDG_CONFIG_HOME .. "/hypr-shell/lite-local.lua", [[
+return { navegador = "firefox", editor = "kitty mi-nvim", teclado = { kb_layout = "mx" } }
+]])
+    cargar("lite")
+    assert(accion("SUPER+W")[2] == "firefox")
+    assert(accion("SUPER+C")[2] == "kitty mi-nvim")
+    assert(r.input.kb_layout == "mx")
+    assert(r.dispositivos["input-remapper-keyboard"].kb_layout == "es")
+    escribir(entorno.XDG_CONFIG_HOME .. "/hypr-shell/lite-local.lua", "return { editor = false }")
+    cargar("lite")
+    for _, b in ipairs(r.binds) do assert(norm(b.tecla) ~= "super+c") end
+    cargar("lab")
+    assert(accion("SUPER+W")[2] == "librewolf")
+    assert(accion("SUPER+C")[1] == "exec")
+    assert(r.input.kb_layout == "latam")
+    entorno.XDG_CONFIG_HOME = nil
 end
 
 function pruebas.numeros()

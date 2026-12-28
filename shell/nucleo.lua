@@ -79,11 +79,11 @@ local function teclado()
     hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 end
 
--- La lite usa Firefox Developer Edition. El RPM de Mozilla y Arch lo llaman distinto.
-local FIREFOX_DEV = [[for n in firefox-devedition firefox-developer-edition; do command -v $n >/dev/null && exec $n; done
-notify-send "Navegador" "Falta Firefox Developer Edition"]]
+-- La lite también puede usar Firefox de Fedora.
+local FIREFOX = [[for n in firefox-devedition firefox-developer-edition firefox; do command -v $n >/dev/null && exec $n; done
+notify-send "Navegador" "Falta Firefox"]]
 
-local function atajos(lite)
+local function atajos(lite, opciones)
     local d, w = hl.dsp, hl.dsp.window
     local function menu(modo) return d.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh " .. modo) end
     local function special(nombre) return function() especiales.alternar(nombre) end end
@@ -127,8 +127,7 @@ local function atajos(lite)
         ws_siguiente = d.focus({ workspace = "+1" }),
 
         terminal = d.exec_cmd("kitty"),
-        navegador = d.exec_cmd(lite and FIREFOX_DEV or "librewolf"),
-        editor = d.exec_cmd("command -v codium >/dev/null && exec codium || exec kitty nvim"),
+        navegador = d.exec_cmd(opciones.navegador or (lite and FIREFOX or "librewolf")),
         archivos = d.exec_cmd("thunar"),
         audio = d.exec_cmd("pavucontrol"),
 
@@ -147,6 +146,9 @@ local function atajos(lite)
         brillo_sube = d.exec_cmd(ESCRITORIO .. "/shell/bin/brillo.sh sube"),
         brillo_baja = d.exec_cmd(ESCRITORIO .. "/shell/bin/brillo.sh baja"),
     }
+    if opciones.editor ~= false then
+        acciones.editor = d.exec_cmd(opciones.editor or "command -v codium >/dev/null && exec codium || exec kitty nvim")
+    end
     for sufijo, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do
         acciones["foco_" .. sufijo] = d.focus({ direction = dir })
         acciones["mover_" .. sufijo] = w.move({ direction = dir })
@@ -199,7 +201,7 @@ local function reglas(lite)
     end
 end
 
-return function(perfil)
+return function(perfil, opciones)
     -- GDM puede iniciar la sesión sin el directorio de pipx (rofi-rbw).
     local bin, path = os.getenv("HOME") .. "/.local/bin", os.getenv("PATH") or "/usr/local/bin:/usr/bin"
     if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then hl.env("PATH", path .. ":" .. bin) end
@@ -216,7 +218,7 @@ return function(perfil)
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
     aspecto(leer_colores(), perfil == "lite")
     teclado()
-    atajos(perfil == "lite")
+    atajos(perfil == "lite", opciones or {})
     reglas(perfil == "lite")
     hl.on("hyprland.start", function() hl.exec_cmd(ESCRITORIO .. "/shell/bin/arranque.sh") end)
 end
