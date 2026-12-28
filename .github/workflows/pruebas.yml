@@ -10,7 +10,9 @@ permissions:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    container: registry.fedoraproject.org/fedora:45
+    container:
+      image: registry.fedoraproject.org/fedora:45
+      options: --init # sin él nadie recoge los procesos terminados, y las pruebas los ven vivos
     timeout-minutes: 15
     env:
       LC_ALL: C.UTF-8
