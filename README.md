@@ -464,7 +464,8 @@ envía. Abajo salen los escritorios de
 [hyprghost](https://github.com/Kedap/hyprghost) abiertos; un clic enseña o esconde el suyo.
 
 **Próxima reunión:** desde una hora antes sale junto al reloj, con un botón para entrar si es de Meet, Zoom, Teams,
-Webex, Jitsi o Whereby. Se lee de Thunderbird sin modificarlo (`shell/bin/proxima.py`), y hace falta que guarde
+Webex, Jitsi o Whereby. Si coinciden varias se alternan cada 10 segundos («1/2»); con el puntero encima se detiene y la
+rueda pasa a la siguiente. Se lee de Thunderbird sin modificarlo (`shell/bin/proxima.py`), y hace falta que guarde
 copia: clic derecho en el calendario → Propiedades → **Soporte sin conexión**. Se actualiza mientras Thunderbird
 esté abierto.
 

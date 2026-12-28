@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """La próxima reunión, para la isla. Lee la copia sin conexión de Thunderbird y no la modifica.
-Uso: proxima.py           JSON {titulo, inicio, fin, enlace} o null: en curso o en las próximas 12 h
-     proxima.py abrir     abre la videollamada de esa reunión
-     proxima.py revisar   dice si falta la copia; en Thunderbird: propiedades del calendario → Soporte sin conexión
+Uso: proxima.py                 JSON [{titulo, inicio, fin, enlace}]: en curso o en las próximas 12 h.
+                                Son varias solo si coinciden
+     proxima.py abrir ENLACE    abre esa videollamada, si es de una de ellas
+     proxima.py revisar         dice si falta la copia; en Thunderbird: propiedades del calendario → Soporte sin conexión
 """
 import datetime as dt
 import json
@@ -20,6 +21,7 @@ from zoneinfo import ZoneInfo
 UTC = dt.timezone.utc
 TODO_EL_DIA, SE_REPITE = 8, 16  # CAL_ITEM_FLAG, en calStorageHelpers.sys.mjs
 VENTANA = dt.timedelta(hours=12)
+COINCIDEN = dt.timedelta(minutes=10)
 # Cualquiera puede mandarte una invitación: solo se abren videollamadas conocidas
 VIDEO = re.compile(r"(meet\.google\.com|([\w-]+\.)*zoom\.us|teams\.(microsoft|live)\.com|([\w-]+\.)*webex\.com|meet\.jit\.si|whereby\.com)")
 DONDE = ["X-GOOGLE-CONFERENCE", "X-MICROSOFT-SKYPETEAMSMEETINGURL", "URL", "LOCATION", "DESCRIPTION"]
@@ -115,7 +117,7 @@ def leer(c, ahora):
                 yield f, f + dura, texto(titulo), (cal, id, original)
 
 
-def proxima(ruta, ahora):
+def proximas(ruta, ahora):
     # Thunderbird tiene la base bloqueada mientras está abierto: se lee una copia, en una carpeta solo tuya
     with tempfile.TemporaryDirectory(prefix="hypr-agenda-", dir=os.environ.get("XDG_RUNTIME_DIR")) as d:
         copia = pathlib.Path(d) / "cache.sqlite"
@@ -130,13 +132,23 @@ def proxima(ruta, ahora):
             en_curso = [r for r in todas if r[0] <= ahora]
             elegida = (pronto or en_curso[-1:] or todas or [None])[0]
             if not elegida:
-                return None
-            inicio, fin, titulo, (cal, id, original) = elegida
-            valores = {k: v.decode("utf-8", "replace") if isinstance(v, bytes) else str(v or "") for k, v in c.execute(
-                "SELECT key, value FROM cal_properties WHERE cal_id = ? AND item_id = ? AND recurrence_id IS ?", (cal, id, original))}
+                return []
+            salen = {}
+            for inicio, fin, titulo, (cal, id, original) in todas:
+                if abs(inicio - elegida[0]) >= COINCIDEN:
+                    continue
+                valores = {k: v.decode("utf-8", "replace") if isinstance(v, bytes) else str(v or "") for k, v in c.execute(
+                    "SELECT key, value FROM cal_properties WHERE cal_id = ? AND item_id = ? AND recurrence_id IS ?", (cal, id, original))}
+                r = {"titulo": " ".join(titulo.split()) or "Reunión", "inicio": int(inicio.timestamp()), "fin": int(fin.timestamp()), "enlace": enlace(valores)}
+                # La misma invitación puede estar en dos de tus cuentas
+                salen.setdefault((r["inicio"], r["titulo"], r["enlace"]), r)
+            return list(salen.values())
         finally:
             c.close()
-    return {"titulo": " ".join(titulo.split()) or "Reunión", "inicio": int(inicio.timestamp()), "fin": int(fin.timestamp()), "enlace": enlace(valores)}
+
+
+def proxima(ruta, ahora):
+    return next(iter(proximas(ruta, ahora)), None)
 
 
 def main():
@@ -146,14 +158,16 @@ def main():
             print("Thunderbird no guarda copia del calendario: propiedades del calendario → Soporte sin conexión")
         return ruta is None
     try:
-        r = proxima(ruta, dt.datetime.now(UTC)) if ruta else None
+        todas = proximas(ruta, dt.datetime.now(UTC)) if ruta else []
     except (sqlite3.Error, OSError, ImportError):  # otra versión, a medio escribir o sin dateutil
-        r = None
+        todas = []
     if orden == "abrir":
-        if r and r["enlace"]:
-            subprocess.Popen(["xdg-open", r["enlace"]], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return not (r and r["enlace"])
-    print(json.dumps(r, ensure_ascii=False))
+        url = sys.argv[2] if len(sys.argv) > 2 else ""
+        if not url or url not in [r["enlace"] for r in todas]:
+            return 1
+        subprocess.Popen(["xdg-open", url], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 0
+    print(json.dumps(todas, ensure_ascii=False))
 
 
 if __name__ == "__main__":

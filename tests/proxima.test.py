@@ -99,6 +99,26 @@ for i, malo in enumerate(["http://meet.google.com/abc", "https://meet.google.com
                           "file:///etc/passwd", "https://malozoom.us/j/1"]):
     enlace(f"dudoso_{i}", "", LOCATION=malo)
 
+def varias(nombre, esperado, *eventos):
+    global fallos
+    with tempfile.TemporaryDirectory() as d:
+        c = base(d)
+        for e in eventos:
+            e(c)
+        c.commit(); c.close()
+        obtenido = [r["titulo"] for r in p.proximas(pathlib.Path(d) / "cache.sqlite", AHORA)]
+    print(f"ok    {nombre}" if obtenido == esperado else f"FAIL  {nombre}: {obtenido}")
+    fallos += obtenido != esperado
+
+
+ZOOM, MEET = {"LOCATION": "https://zoom.us/j/1"}, {"LOCATION": "https://meet.google.com/abc"}
+varias("ninguna", [])
+varias("dos_a_la_misma_hora", ["a", "b"], E("a", a_las(11)), E("b", a_las(11)), E("tarde", a_las(13)))
+varias("casi_a_la_misma_hora", ["a", "b"], E("a", a_las(11)), E("b", a_las(11, 5)), E("c", a_las(11, 30)))
+varias("dos_en_curso", ["a", "b"], E("a", a_las(9, 30)), E("b", a_las(9, 30)), E("tarde", a_las(13)))
+varias("la_misma_en_dos_cuentas", ["Junta"], E("x1", a_las(11), titulo="Junta", props=MEET), E("x2", a_las(11), titulo="Junta", props=MEET))
+varias("mismo_nombre_otro_enlace", ["Junta", "Junta"], E("x1", a_las(11), titulo="Junta", props=MEET), E("x2", a_las(11), titulo="Junta", props=ZOOM))
+
 # Sin copia, rota o de otra versión: null y sin errores
 with tempfile.TemporaryDirectory() as d:
     perfil = pathlib.Path(d) / ".config/thunderbird/x.default/calendar-data"
@@ -114,9 +134,10 @@ with tempfile.TemporaryDirectory() as d:
     (perfil / "cache.sqlite").unlink()
     c = base(perfil); evento(c, "abierta", dt.datetime.now(UTC) + dt.timedelta(minutes=5)); c.commit()
     c.execute("PRAGMA locking_mode=EXCLUSIVE"); c.execute("BEGIN EXCLUSIVE")  # como con Thunderbird abierto
-    resultados.append((json.loads(correr().stdout or "null") or {}).get("titulo"))
+    resultados.append([r["titulo"] for r in json.loads(correr().stdout or "[]")])
+    resultados.append(correr("abrir", "https://meet.google.com/no-es-tuya").returncode)  # solo enlaces de tu agenda
     resultados.append((correr("revisar").returncode, [x.name for x in pathlib.Path(d).iterdir() if x.name != ".config"]))
-    esperado = [("null", "", 1), ("null", ""), ("null", ""), "abierta", (0, [])]
+    esperado = [("[]", "", 1), ("[]", ""), ("[]", ""), ["abierta"], 1, (0, [])]
     print("ok    sin_base_util" if resultados == esperado else f"FAIL  sin_base_util: {resultados}")
     fallos += resultados != esperado
 sys.exit(bool(fallos))

@@ -268,6 +268,14 @@ PanelWindow {
                 Row { // la cámara abre la videollamada
                     visible: ventana.raiz.conReunion
                     spacing: 7
+                    HoverHandler { onHoveredChanged: ventana.raiz.mirandoReunion = hovered }
+                    WheelHandler { onWheel: ventana.raiz.turnoReunion++ } // a mano, si coinciden varias
+                    Letra {
+                        visible: ventana.raiz.reuniones.length > 1
+                        text: (ventana.raiz.turnoReunion % ventana.raiz.reuniones.length + 1) + "/" + ventana.raiz.reuniones.length
+                        color: ventana.raiz.tema.suave; font { pixelSize: 12; features: { "tnum": 1 } }
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                     Letra { text: ventana.raiz.reunion?.titulo ?? ""; width: Math.min(implicitWidth, 170); anchors.verticalCenter: parent.verticalCenter }
                     Letra { text: ventana.raiz.cuando; color: ventana.raiz.faltan <= 10 ? ventana.raiz.tema.mantequilla : ventana.raiz.tema.suave; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     Rectangle {
