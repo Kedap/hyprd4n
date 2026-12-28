@@ -62,7 +62,8 @@ es avisa_una_vez_al_20 "mochila 1" "$(clase) $(veces '^push.*20 %')"
 pon 10 Discharging 50000; sleep 2.5
 es suspende_al_10 "- 1 1" "$(clase) $(veces '^push.*10 %') $(veces '^systemctl suspend')"
 
-nuevo; modo mochila; pon 5 Charging 50000; sleep 1
+# Primero se enchufa: a la vez, el vigilante podría leer el 5 % nuevo con el «gastando» viejo
+nuevo; modo mochila; pon 80 Charging 50000; sleep .5; pon 5 Charging 50000; sleep 1
 es cargando_no_suspende "mochila 0" "$(clase) $(veces '^systemctl suspend')"
 pon 80 Discharging 95000; sleep .3; pon 80 Discharging 50000; sleep 1.2
 es pico_de_calor_no_suspende 0 "$(veces '^systemctl suspend')"
