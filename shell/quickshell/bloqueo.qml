@@ -291,10 +291,25 @@ ShellRoot {
                         }
                     }
                     Item { width: 1; height: 6; visible: musica.visible }
-                    Letra {
-                        text: [estado.info, estado.nuevas > 0 ? "󰂚   " + estado.nuevas + (estado.nuevas === 1 ? " nueva" : " nuevas") : ""].filter(x => x).join("    ")
-                        visible: text !== ""
-                        color: estado.tema.suave; font.pixelSize: 16
+                    Row { // batería, modo, agentes y avisos
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 22
+                        Repeater {
+                            model: [...estado.info.split("    "), estado.nuevas > 0 ? "󰂚 " + estado.nuevas + (estado.nuevas === 1 ? " nueva" : " nuevas") : ""].filter(x => x)
+                            Row {
+                                id: dato
+                                required property string modelData
+                                spacing: 8
+                                // El icono pide su fuente: con la del texto, Qt lo toma de cualquiera que use ese
+                                // código, y el robot de los agentes salía como una letra tibetana
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: dato.modelData.split(" ")[0]; textFormat: Text.PlainText; color: estado.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 18 } }
+                                Letra {
+                                    anchors { horizontalCenter: undefined; verticalCenter: parent.verticalCenter }
+                                    text: dato.modelData.replace(/^\S+\s+/, "")
+                                    color: estado.tema.suave; font.pixelSize: 16
+                                }
+                            }
+                        }
                     }
                     Letra { text: estado.distribucion; color: estado.tema.suave; font.pixelSize: 14 }
                 }
