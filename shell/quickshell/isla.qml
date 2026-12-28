@@ -31,7 +31,7 @@ ShellRoot {
         const igual = abierto === que && pantalla === donde;
         pantalla = donde;
         abierto = igual ? "" : que;
-        if (abierto === "controles") { lector.running = true; ajustador.running = true; }
+        if (abierto === "controles") { lector.running = true; ajustador.running = true; lista.running = true; }
     }
 
     // --- avance de la canción ---
@@ -206,14 +206,14 @@ ShellRoot {
     Component.onCompleted: calendario.running = true
 
     // --- agentes de tmux y escritorios de hyprghost ---
-    // Solo se preguntan con el panel abierto
+    // Solo se preguntan con el panel abierto, y una vez al abrir los controles
     property var agentes: []
     property var fantasmas: []
     property string elegido: ""    // pane del que se ven las últimas líneas
     property string lineas: ""
     property int vuelta: 0         // para que Image no use la captura anterior
     readonly property bool conAgentes: abierto === "agentes"
-    onConAgentesChanged: if (!conAgentes) escribiendo = false; else { lista.running = true; ghosts.running = true; }
+    onConAgentesChanged: if (!conAgentes) escribiendo = false; else { lista.running = true; ghosts.running = true; mirar(); }
     onElegidoChanged: { lineas = ""; mirar(); }
     function mirar(): void {
         if (!elegido || !conAgentes) return;

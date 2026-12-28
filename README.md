@@ -131,7 +131,7 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+H | lanzador |
 | Super+G | chats de WhatsApp |
 | Super+A | agendar una reunión |
-| Super+I · Super+O | panel de agentes · centro de control (los dos necesitan la isla) |
+| Super+O | centro de control, con el panel de agentes (necesita la isla) |
 
 ## Menús de rofi
 
@@ -453,11 +453,11 @@ mako y el reloj de waybar, como en la lite.
 | Clic en un aviso | abre la app si lo permite; si no, lo descarta (clic derecho, siempre) |
 | Escape o clic fuera | cierra el panel |
 
-**Centro de control:** WiFi, Bluetooth, luz cálida, Mochila, salida de audio (si hay más de una), perfil
+**Centro de control:** WiFi, Bluetooth, luz cálida, Mochila, el panel de agentes, salida de audio (si hay más de una), perfil
 de energía y los fondos del día o de la noche. Tab o ↑↓ cambian de fila, ←→ eligen y Enter aplica. Lo que
 el equipo no tiene no aparece (`shell/bin/controles.sh`).
 
-**Agentes** (Super+I, o clic derecho en el módulo de la barra): quién espera, terminó o trabaja, su proyecto y
+**Agentes** (su botón en el centro de control, o clic derecho en el módulo de la barra): quién espera, terminó o trabaja, su proyecto y
 rama, cuánto lleva y sus últimas líneas. Enter o un clic te llevan a su pane. Con R le
 respondes desde ahí si está esperando: en un menú, con el número. Si la pregunta cambió mientras escribías, no se
 envía. Abajo salen los escritorios de

@@ -572,7 +572,7 @@ PanelWindow {
             property int fila: -1 // la elegida con las flechas
             onVisibleAhoraChanged: if (visibleAhora) fila = -1
             // Volumen y brillo se mueven con ←→; las demás filas eligen con ←→ y aplican con Enter
-            readonly property var filas: [filaInterruptores, filaVolumen, filaSalidas]
+            readonly property var filas: [filaInterruptores, filaAgentes, filaVolumen, filaSalidas]
                 .concat(Array.from({ length: filasBrillo.count }, (_, i) => filasBrillo.itemAt(i)), [filaEnergia, filaFondos])
                 .filter(f => f?.visible)
             function tecla(e) {
@@ -595,6 +595,7 @@ PanelWindow {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 22; rightMargin: 22 }
                 spacing: 16
                 Interruptores { id: filaInterruptores; raiz: ventana.raiz; width: parent.width; elegida: vControles.elegida === this }
+                BotonAgentes { id: filaAgentes; raiz: ventana.raiz; width: parent.width; elegida: vControles.elegida === this }
                 NivelVolumen { id: filaVolumen; width: parent.width; elegido: vControles.elegida === this }
                 Opciones { // por dónde suena
                     id: filaSalidas

@@ -101,7 +101,6 @@ local function atajos(lite, opciones)
         emoji = menu("emoji"),
         captura = menu("captura"),
         sesion = menu("sesion"),
-        agentes = d.exec_cmd(ESCRITORIO .. "/shell/bin/agentes.sh abrir"),
         controles = d.exec_cmd("quickshell -p " .. ESCRITORIO .. "/shell/quickshell/isla.qml ipc call isla controles || pavucontrol"),
         borrar_notificaciones = d.exec_cmd("pgrep -x mako && makoctl dismiss --all || quickshell -p " .. ESCRITORIO .. "/shell/quickshell/isla.qml ipc call isla borrar"),
 
