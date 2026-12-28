@@ -66,5 +66,14 @@ XDG_RUNTIME_DIR="$TMP" HOME="$TMP/home" PATH="$TMP/bin:$PATH" "$ROOT/shell/bin/b
 es lab_no_bloquea_dos_veces 1 "$(grep -c . "$TMP/log")"
 rm "$TMP/bin/quickshell"; es lab_sin_quickshell "hyprlock" "$(QUICKSHELL=no-existe bloquear home 2>&1 | cut -d' ' -f1)"
 export HYPR_PERFIL=lite; qs 'exit 42'; es lite_quickshell_si_lo_hay "quickshell" "$(bloquear home 2>&1 | cut -d' ' -f1)"
+export XDG_DATA_HOME="$TMP/datos" QML_IMPORT_PATH="$TMP/otros"
+qs 'echo "$QML_IMPORT_PATH" >"$TMP/rutas"; exit 42'
+bloquear home >/dev/null
+es sin_modulo_local "$TMP/otros" "$(cat "$TMP/rutas")"
+qml="$XDG_DATA_HOME/hypr-shell/m3shapes/qml"
+mkdir -p "$qml/M3Shapes"
+echo 'module M3Shapes' >"$qml/M3Shapes/qmldir"
+bloquear home >/dev/null
+es modulo_local "$qml:$TMP/otros" "$(cat "$TMP/rutas")"
 
 exit $fails

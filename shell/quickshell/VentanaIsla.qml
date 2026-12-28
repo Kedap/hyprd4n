@@ -292,7 +292,9 @@ PanelWindow {
             property string texto: ""
             property string imagen: ""
             property bool agente: false
-            readonly property bool espera: n?.urgency === 2 // no caduca: espera un clic
+            readonly property bool espera: n?.urgency === 2 ||
+                (Quickshell.env("HYPR_ISLA_AVISOS_FIJOS") === "1" &&
+                 ["Claude", "Codex", "pi"].includes(n?.appName))
             function leer() {
                 if (!nueva) return;
                 n = nueva; titulo = n.summary; imagen = ventana.raiz.icono(n); agente = ventana.agente;

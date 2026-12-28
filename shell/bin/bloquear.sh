@@ -11,6 +11,10 @@ qs=${QUICKSHELL:-quickshell}
 if [ -n "${HYPR_PERFIL:-}" ] && command -v "$qs" >/dev/null; then
   exec 9>"${XDG_RUNTIME_DIR:-/tmp}/hypr-bloqueo-${HYPRLAND_INSTANCE_SIGNATURE:-x}"
   flock -n 9 || exit 0 # ya está bloqueada
+  qml="${XDG_DATA_HOME:-$HOME/.local/share}/hypr-shell/m3shapes/qml"
+  if [ -s "$qml/M3Shapes/qmldir" ]; then
+    export QML_IMPORT_PATH="$qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+  fi
   "$qs" -p "$(dirname "$(readlink -f "$0")")/../quickshell/bloqueo.qml"
   [ $? -ne 42 ] || exit 0
 fi

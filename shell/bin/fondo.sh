@@ -33,6 +33,13 @@ fi
 if [ -n "$solo_bloqueo" ]; then bloqueo "$ruta" || exit 1; exit 0; fi
 
 colores config.toml "$ruta" || exit 1
+if [ "${HYPR_PERFIL:-}" = lite ]; then
+  mako_local="${XDG_CONFIG_HOME:-$HOME/.config}/hypr-shell/mako-local.conf"
+  if [ -r "$mako_local" ]; then
+    printf '\n' >>"$cache/mako.conf"
+    cat "$mako_local" >>"$cache/mako.conf"
+  fi
+fi
 if [[ $ruta == '#'* ]]; then
   colores bloqueo.toml "$ruta" || true
 else

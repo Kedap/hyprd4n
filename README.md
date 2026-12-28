@@ -257,8 +257,11 @@ Para quitar solo la entrada lite, ejecuta
   El instalador pide también `gpu-screen-recorder` y `tela-icon-theme` si están en
   los repositorios habilitados. Si aún usas ML4W con archivos `.conf`, revisa la
   compatibilidad con Lua antes de actualizar el compositor que comparten las sesiones.
-- **Isla y letras animadas del bloqueo:** necesitan `quickshell` (está en ese COPR) y
-  `qt6-m3shapes` (solo en AUR; sin él bloquea hyprlock).
+- **Isla y bloqueo animado** usan `quickshell` (en ese COPR). Para las figuras del
+  bloqueo en Fedora, ejecuta `shell/instalar-m3shapes.sh` como usuario desde la raíz
+  de hyprd4n. El script pide sudo para las dependencias que falten y compila una
+  revisión fija en `~/.local/share/hypr-shell/m3shapes`. Puedes repetirlo al actualizar
+  Qt. En Arch usa `qt6-m3shapes` de AUR. Si falla Quickshell, entra hyprlock.
 - **Bitwarden:** `rbw config set email …` y `rbw config set base_url …`, y después
   `rbw login`. Esos datos no van en el repo.
 - **Fondos** en `~/Wallpapers/diurno` y `~/Wallpapers/nocturno`. Sin ellos

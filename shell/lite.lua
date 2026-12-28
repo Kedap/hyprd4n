@@ -22,6 +22,15 @@ for _, nombre in ipairs({
     hl.device({ name = nombre, kb_layout = "es", kb_variant = "dvorak" })
 end
 
-hl.env("KITTY_CONFIG_DIRECTORY", ESCRITORIO .. "/shell/kitty")
+local kitty = ESCRITORIO .. "/shell/kitty"
+if opciones.kitty_tema == "ayu-mirage" or opciones.kitty_tema == "kanagawa" then
+    hl.env("KITTY_TEMA_LITE", opciones.kitty_tema)
+    hl.env("KITTY_BASE_LITE", opciones.kitty_config_perfil == false and config .. "/kitty" or kitty)
+    kitty = kitty .. "/temas"
+elseif opciones.kitty_config_perfil == false then
+    kitty = config .. "/kitty"
+end
+hl.env("KITTY_CONFIG_DIRECTORY", kitty)
+hl.env("HYPR_ISLA_AVISOS_FIJOS", opciones.isla_avisos_fijos and "1" or "0")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.config({ cursor = { enable_hyprcursor = false } })
