@@ -346,6 +346,7 @@ izquierda (62 %) y el correo a la derecha (38 %). En el lab, si abres Thunderbir
 tu cuenta, va al mismo espacio con ese reparto.
 Super+M abre [Pear Desktop](https://github.com/pear-devs/pear-desktop) (YouTube Music), si está
 instalado `pear-desktop`.
+Super+Shift+R abre Todoist (`flatpak install flathub com.todoist.Todoist`).
 
 Para guardar una ventana de Chrome, enfócala y pulsa Super+Shift+S. Usa Super+S
 desde cualquier escritorio para verla. Solo se mueve la ventana que elegiste.

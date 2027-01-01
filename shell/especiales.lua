@@ -14,7 +14,9 @@ M.apps = {
     sysmon = {
         { clase = "btop", comando = "kitty --class btop btop" },
     },
-    todo = {},
+    todo = {
+        { clase = "todoist", comando = "flatpak run com.todoist.Todoist" },
+    },
     special = {},
 }
 

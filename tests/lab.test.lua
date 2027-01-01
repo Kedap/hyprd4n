@@ -353,8 +353,10 @@ function pruebas.alternar_lanza_una_vez()
     r.exec, r.special = {}, { name = "special:musica" }
     alternar("musica")
     assert(#r.exec == 0, "al ocultar el special no se abre nada")
+    r.special = nil
     alternar("todo")
-    assert(#r.exec == 0 and r.despachos[#r.despachos][2] == "todo")
+    assert(#r.exec == 1 and r.exec[1] == "flatpak run com.todoist.Todoist", "Super+Shift+R no abre Todoist")
+    assert(r.despachos[#r.despachos][2] == "todo")
 end
 
 function pruebas.whatsapp_aislado()
