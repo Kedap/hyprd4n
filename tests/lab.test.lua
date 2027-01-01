@@ -217,7 +217,7 @@ function pruebas.opciones_locales_lite()
     escribir(entorno.XDG_CONFIG_HOME .. "/hypr-shell/lite-local.lua", [[
 return {
     navegador = "firefox", editor = "kitty mi-nvim", teclado = { kb_layout = "mx" },
-    kitty_config_perfil = false, isla_avisos_fijos = true,
+    kitty_config_perfil = false, isla_avisos_fijos = true, isla_oido = true,
 }
 ]])
     cargar("lite")
@@ -225,6 +225,7 @@ return {
     assert(accion("SUPER+C")[2] == "kitty mi-nvim")
     assert(r.env.KITTY_CONFIG_DIRECTORY == entorno.XDG_CONFIG_HOME .. "/kitty")
     assert(r.env.HYPR_ISLA_AVISOS_FIJOS == "1")
+    assert(r.env.HYPR_ISLA_OIDO == "1")
     assert(r.input.kb_layout == "mx")
     assert(r.dispositivos["input-remapper-keyboard"].kb_layout == "es")
     for _, tema in ipairs({ "ayu-mirage", "kanagawa" }) do
@@ -238,8 +239,10 @@ return {
     escribir(entorno.XDG_CONFIG_HOME .. "/hypr-shell/lite-local.lua", "return { editor = false }")
     cargar("lite")
     assert(r.env.HYPR_ISLA_AVISOS_FIJOS == "0")
+    assert(r.env.HYPR_ISLA_OIDO == "0")
     for _, b in ipairs(r.binds) do assert(norm(b.tecla) ~= "super+c") end
     cargar("lab")
+    assert(r.env.HYPR_ISLA_OIDO == "1")
     assert(accion("SUPER+W")[2] == "librewolf")
     assert(accion("SUPER+C")[1] == "exec")
     assert(r.input.kb_layout == "latam")

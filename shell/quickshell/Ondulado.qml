@@ -9,6 +9,14 @@ Item {
     property real radio: Math.min(width, height) * 0.36
     property real onda: 3      // alto de cada cresta
     property int crestas: 12
+    property string forma: ""  // "", "picos", "petalos" o "engranaje"
+    function cresta(t: real): real { // de -1 a 1; t avanza 1 por cresta
+        const c = Math.cos(2 * Math.PI * t);
+        if (forma.forma === "picos") return 1 - 4 * Math.abs(t - Math.round(t));
+        if (forma.forma === "petalos") return 2 * Math.abs(Math.cos(Math.PI * t)) - 1;
+        if (forma.forma === "engranaje") return Math.tanh(3.5 * c);
+        return c;
+    }
 
     function borde(): list<point> {
         const a = onda / 2, w = width - onda, h = height - onda; // el centro de la onda va por dentro
@@ -28,7 +36,7 @@ Item {
                 [nx, ny] = [nx * Math.cos(t) + dx * Math.sin(t), ny * Math.cos(t) + dy * Math.sin(t)];
                 x = cx + nx * r; y = cy + ny * r;
             }
-            const alto = a * Math.cos(2 * Math.PI * crestas * s / largo);
+            const alto = a * cresta(crestas * s / largo);
             puntos.push(Qt.point(x + a + nx * alto, y + a + ny * alto));
         }
         return puntos;

@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -18,6 +19,18 @@ PanelWindow {
         : panel || (raiz.aviso && aqui ? "aviso" : "reloj")
     // Con un panel abierto, el aviso sale en su burbuja debajo: así no te quita los controles
     readonly property bool aparte: !!raiz.aviso && aqui && !!panel
+    // Lo mismo con el volumen y el brillo; el centro de control ya los enseña
+    readonly property bool nivelAparte: !!raiz.nivel && aqui && !!panel && panel !== "controles"
+    readonly property bool fiesta: panel === "media" && raiz.fiesta.activa
+    readonly property var baile: raiz.fiesta.baile
+    readonly property real pulso: fiesta ? raiz.fiesta.pulso : 0
+    readonly property real muro: fiesta && baile.cuerdas ? raiz.fiesta.muro : 0 // la banda entera
+    // El reguetón se perrea; el rap y el R&B, que también son urbanos, no
+    readonly property bool perreo: fiesta && raiz.estilo === "urbano" && !/hip|rap|r&b|soul|funk/i.test(raiz.genero)
+    property real cadera: perreo ? (raiz.fiesta.golpes % 2 ? 1 : -1) : 0 // de lado a lado; a medio camino, abajo
+    Behavior on cadera { NumberAnimation { duration: 330; easing.type: Easing.InOutSine } }
+    readonly property real agacha: perreo ? 1 - cadera * cadera : 0
+    readonly property real hondo: fiesta ? raiz.fiesta.bajo * baile.hondo : 0 // el jalón del bajo
     readonly property bool conAviso: modo === "aviso" || aparte
     readonly property bool esPanel: modo === "media" || modo === "historial" || modo === "controles" || modo === "agentes"
     readonly property var cara: ({ reloj: vReloj, aviso: vAviso, media: vMedia, historial: vHistorial, controles: vControles, agentes: vAgentes, nivel: vNivel })[modo]
@@ -31,7 +44,7 @@ PanelWindow {
 
     anchors.top: true
     implicitWidth: Math.max(520, Math.min(820, screen.width * 0.43)) // sin llegar a los lados de la barra
-    implicitHeight: 660 // el panel más alto y una burbuja
+    implicitHeight: 740 // el panel más alto y sus burbujas
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "isla"
@@ -45,7 +58,16 @@ PanelWindow {
     readonly property bool oculta: tapada && !conAviso && modo !== "nivel"
     WlrLayershell.layer: oculta ? WlrLayer.Top : WlrLayer.Overlay
     WlrLayershell.keyboardFocus: esPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    mask: Region { item: ventana.oculta ? null : isla; Region { item: burbuja } }
+    mask: Region { item: ventana.oculta ? null : isla; Region { item: burbuja } Region { item: burbujaNivel } }
+
+    // El panel de música se viste con los colores de la carátula
+    readonly property bool enDisco: panel === "media"
+    property color tono: enDisco ? raiz.fiesta.colores[0] : raiz.tema.acento
+    property color fondo: enDisco ? Qt.tint(raiz.tema.fondo, Qt.hsla(raiz.fiesta.colores[0].hslHue, 0.38, 0.13, 0.8)) : raiz.tema.fondo
+    readonly property color alto: enDisco ? Qt.tint(raiz.tema.alto, Qt.alpha(tono, 0.16)) : raiz.tema.alto
+    readonly property color sobreTono: enDisco ? Qt.hsla(tono.hslHue, 0.6, 0.11, 1) : raiz.tema.sobreAcento
+    Behavior on tono { ColorAnimation { duration: 400 } }
+    Behavior on fondo { ColorAnimation { duration: 400 } }
 
     readonly property color colorAviso: critica ? raiz.tema.error : agente ? Qt.tint(raiz.tema.fondo, Qt.alpha(raiz.tema.lila, 0.18)) : raiz.tema.fondo
 
@@ -68,21 +90,45 @@ PanelWindow {
     component Velo: Rectangle { // desvanece un borde de la letra
         property bool arriba
         width: parent.width; height: 30; z: 2
+        opacity: ventana.fiesta ? 0 : 1 // detrás ya no hay un color liso
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         rotation: arriba ? 0 : 180
         gradient: Gradient {
-            GradientStop { position: 0; color: ventana.raiz.tema.fondo }
-            GradientStop { position: 1; color: Qt.alpha(ventana.raiz.tema.fondo, 0) }
+            GradientStop { position: 0; color: ventana.fondo }
+            GradientStop { position: 1; color: Qt.alpha(ventana.fondo, 0) }
         }
     }
     component Dibujo: Image { // los iconos de la barra
         property string nombre
         source: "file://" + Quickshell.env("HOME") + "/.cache/hypr-shell/iconos/" + nombre + ".svg"
     }
+    component Ficha: Rectangle { // una opción con su icono
+        id: ficha
+        property string icono
+        property string texto
+        property bool activa: false
+        signal pulsada
+        implicitWidth: dentro.implicitWidth + 20; implicitHeight: 30
+        radius: height / 2
+        color: activa ? ventana.tono : ventana.alto
+        opacity: toque.containsMouse ? 0.85 : 1
+        Behavior on color { ColorAnimation { duration: 200 } }
+        readonly property color tinta: activa ? ventana.sobreTono : ventana.raiz.tema.texto
+        Row {
+            id: dentro
+            anchors.centerIn: parent
+            spacing: 5
+            Text { anchors.verticalCenter: parent.verticalCenter; text: ficha.icono; color: ficha.tinta; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 14 } }
+            Letra { anchors.verticalCenter: parent.verticalCenter; text: ficha.texto; color: ficha.tinta; font.pixelSize: 13 }
+        }
+        MouseArea { id: toque; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ficha.pulsada() }
+    }
     component Boton: Item {
         id: boton
         property alias glifo: g.text
         property bool principal: false
         property real onda: 0
+        property var baile: null // la forma del género, en el panel de música
         signal pulsado
         implicitWidth: 72; implicitHeight: 42
         scale: zona.pressed ? 0.92 : 1
@@ -91,16 +137,17 @@ PanelWindow {
         Ondulado {
             anchors.fill: parent
             radio: height / 2
-            crestas: 10
-            onda: boton.onda
-            color: boton.principal ? ventana.raiz.tema.acento : ventana.raiz.tema.alto
+            forma: boton.baile?.forma ?? ""
+            crestas: boton.baile ? Math.round(boton.baile.crestas * 0.85) : 10
+            onda: boton.onda * (boton.baile ? boton.baile.onda / 5 : 1)
+            color: boton.principal ? ventana.tono : ventana.alto
             Behavior on onda { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
         }
         Text {
             id: g
             anchors.centerIn: parent
             font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 21 }
-            color: boton.principal ? ventana.raiz.tema.sobreAcento : ventana.raiz.tema.texto
+            color: boton.principal ? ventana.sobreTono : ventana.raiz.tema.texto
         }
         MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: boton.pulsado() }
     }
@@ -227,6 +274,57 @@ PanelWindow {
         Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
     }
 
+    Rectangle { // volumen y brillo con un panel abierto: debajo, para no tapar la letra
+        id: burbujaNivel
+        readonly property bool volumen: vNivel.cual === "volumen"
+        readonly property bool mudo: volumen && (ventana.raiz.audio?.muted ?? true)
+        readonly property color tono: ventana.fiesta ? ventana.raiz.fiesta.color : !volumen ? ventana.raiz.tema.mantequilla : ventana.enDisco ? ventana.tono : ventana.raiz.tema.cielo
+        readonly property real valor: {
+            if (volumen) return Math.min(1, ventana.raiz.audio?.volume ?? 0);
+            for (let i = 0; i < ventana.raiz.brillos.count; i++)
+                if (ventana.raiz.brillos.get(i).pantalla === vNivel.cual) return ventana.raiz.brillos.get(i).valor;
+            return 0;
+        }
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: isla.y + isla.height + 8 + (burbuja.visible ? burbuja.height + 8 : 0)
+        width: isla.width
+        height: ventana.nivelAparte ? 60 : 0
+        radius: Math.min(height / 2, 28)
+        color: ventana.fondo
+        border { width: ventana.fiesta ? 2 + ventana.pulso : 0; color: tono }
+        clip: true
+        visible: height > 0
+        Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
+        Dibujo {
+            id: simboloNivel
+            anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+            nombre: !burbujaNivel.volumen ? "brillo" : burbujaNivel.mudo ? "volumen-mudo" : "volumen"
+            sourceSize { width: 24; height: 24 }
+            TapHandler { enabled: burbujaNivel.volumen && !!ventana.raiz.audio; onTapped: ventana.raiz.audio.muted = !ventana.raiz.audio.muted }
+        }
+        Pasillo {
+            anchors { left: simboloNivel.right; leftMargin: 12; right: cifraNivel.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            height: implicitHeight
+            valor: burbujaNivel.valor; apagado: burbujaNivel.mudo
+            activo: ventana.nivelAparte
+            tono: burbujaNivel.tono; pulso: ventana.pulso
+            onMovido: v => burbujaNivel.volumen ? ventana.raiz.ponerVolumen(v) : ventana.raiz.ponerBrillo(vNivel.cual, v)
+            onComido: donde => restos.estallar(x + donde, burbujaNivel.height / 2, 14)
+        }
+        Letra {
+            id: cifraNivel
+            anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+            width: 74; horizontalAlignment: Text.AlignRight
+            text: Math.round(burbujaNivel.valor * 100) + " %"
+            color: burbujaNivel.tono
+            font { pixelSize: 24; weight: Font.Black; features: { "tnum": 1 } }
+            transformOrigin: Item.Right
+            scale: 1 + 0.12 * ventana.pulso
+        }
+        Chispas { id: restos; anchors.fill: parent; activa: !!ventana.panel; color: burbujaNivel.tono }
+        HoverHandler { onHoveredChanged: ventana.raiz.sostener(hovered) }
+    }
+
     Rectangle {
         id: isla
         visible: !ventana.oculta
@@ -235,9 +333,10 @@ PanelWindow {
         width: ventana.cara.implicitWidth
         height: ventana.cara.implicitHeight
         radius: Math.min(height / 2, 28)
-        color: ventana.aparte ? ventana.raiz.tema.fondo : ventana.colorAviso
+        color: ventana.aparte || ventana.enDisco ? ventana.fondo : ventana.colorAviso
         clip: true
         focus: true
+        border { width: ventana.fiesta ? 2 + 2 * Math.max(ventana.pulso, 1.5 * ventana.muro) : 0; color: ventana.raiz.fiesta.color }
         Keys.onEscapePressed: ventana.raiz.abierto = ""
         Keys.onPressed: e => { if (ventana.modo === "controles") vControles.tecla(e); else if (ventana.modo === "media") vMedia.tecla(e); else if (ventana.modo === "agentes") panelAgentes.tecla(e); }
         // Curva "expressive" de Material 3: se pasa un poco y vuelve
@@ -455,42 +554,290 @@ PanelWindow {
                 else return;
                 e.accepted = true;
             }
-            implicitWidth: 460
-            implicitHeight: cuerpo.implicitHeight + 36
+            implicitWidth: ventana.fiesta ? 540 : 460
+            readonly property int suelo: ventana.fiesta && ventana.baile.cuerdas ? 78 : 0 // donde va el bajo
+            implicitHeight: cuerpo.implicitHeight + 36 + suelo
             // position no avisa sola: se pregunta solo con el panel abierto
-            onAbiertaChanged: ventana.raiz.medir()
+            property bool eligiendo: false // el estilo y el ánimo de la canción
+            onAbiertaChanged: { eligiendo = false; ventana.raiz.medir(); }
             FrameAnimation { running: vMedia.abierta && !!vMedia.p?.isPlaying; onTriggered: { vMedia.p.positionChanged(); ventana.raiz.medir(); } }
 
+            // "clip" corta en rectángulo: las esquinas redondas se recortan aparte
+            Rectangle { id: moldeFiesta; anchors.fill: parent; radius: isla.radius; layer.enabled: ventana.fiesta; visible: false }
+            Item { // la fiesta, detrás de todo
+                anchors.fill: parent
+                layer.enabled: visible
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: moldeFiesta; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
+                opacity: ventana.fiesta ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 300 } }
+                Cuerdas {
+                    id: cuerdas
+                    visible: ventana.baile.cuerdas
+                    readonly property Item verso: vMedia.conLetra && versos.sincronizada ? versos.currentItem : null
+                    anchors.fill: parent
+                    centro: vMedia.conLetra ? cuerpo.y + versos.y + versos.height / 2 : height - 82 - vMedia.suelo
+                    empuje: ventana.hondo; muro: ventana.muro; abre: Math.max(ventana.raiz.fiesta.juntos, 0.8 * ventana.muro)
+                    // Dónde cae cada hueco entre versos, y cuánto mide el que queda de su lado
+                    readonly property var contorno: {
+                        if (!verso) return null;
+                        const mide = i => versos.itemAtIndex(versos.suena + i), alto = i => mide(i)?.height ?? 37, ancho = i => (mide(i)?.contentWidth ?? 120) * (i ? 0.64 : 1);
+                        const medio = verso.height / 2, sep = versos.spacing, r = { alturas: [], anchos: [] };
+                        for (const lado of [-1, 1]) {
+                            const uno = medio + sep + alto(lado), h = [medio + 7, uno + sep / 2, uno + sep * 1.5 + alto(2 * lado)], a = [ancho(0), Math.max(ancho(lado), ancho(0) * 0.7), ancho(2 * lado)];
+                            r.alturas.push(...(lado < 0 ? h.reverse() : h).map(v => v * lado)); r.anchos.push(...(lado < 0 ? a.reverse() : a));
+                        }
+                        return r;
+                    }
+                    tope: conLetra ? versos.height / 2 : height
+                    alturas: contorno?.alturas ?? []; anchos: contorno?.anchos ?? []
+                    // La letra solo dice cuándo empieza cada verso: dentro de él, se calcula por lo que se tarda en cantar
+                    readonly property var cantado: verso && (visible || ventana.baile.karaoke || ventana.baile.palabras) ? ventana.raiz.letra[versos.suena] : null
+                    // Cuánto tarda en cantar cada letra, según los versos de la misma canción
+                    readonly property real porLetra: {
+                        const l = ventana.raiz.letra, r = [];
+                        for (let i = 0; i + 1 < l.length; i++) {
+                            const va = l[i + 1].t - l[i].t;
+                            if (l[i].texto.length > 5 && va > 0.5 && va < 8) r.push(va / l[i].texto.length);
+                        }
+                        return r.length < 4 ? 0.13 : Math.max(0.045, Math.min(0.22, r.sort((a, b) => a - b)[Math.floor(r.length * 0.4)]));
+                    }
+                    readonly property real lleva: {
+                        if (!cantado?.texto) return -1;
+                        const sigue = ventana.raiz.letra[versos.suena + 1]?.t ?? cantado.t + 5;
+                        const v = (ventana.raiz.segundo + 0.25 - cantado.t) / Math.min((sigue - cantado.t) * 0.92, 0.5 + cantado.texto.length * porLetra);
+                        return v > 1.15 ? -1 : Math.max(0, Math.min(1, v));
+                    }
+                    readonly property int lineas: verso?.lineCount ?? 1
+                    pua: lleva < 0 ? -1 : lleva >= 1 ? 1 : lleva * lineas % 1
+                    anchoPua: verso?.contentWidth ?? 0
+                    readonly property int palabra: lleva < 0 ? -1 : cantado.texto.slice(0, Math.ceil(lleva * cantado.texto.length)).split(" ").length
+                    onPalabraChanged: if (palabra > 1) toque()
+                    barras: visible ? ventana.raiz.fiesta.barras : []
+                    colores: ventana.raiz.fiesta.colores
+                    opacity: vMedia.conLetra && !versos.sincronizada ? 0.3 : 1 // ahí pasan por encima de la letra
+                    Connections {
+                        target: ventana.raiz.fiesta
+                        function onPunteo(fuerza: real, tono: real) { if (cuerdas.visible) cuerdas.puntear(fuerza, tono); }
+                        function onEntranTodos() { if (cuerdas.visible) { cuerdas.rasgar(); chispas.estallar(vMedia.width * Math.random(), vMedia.height, 2); } }
+                        function onJalon(fuerza: real, tono: real) { if (tololoche.visible) tololoche.jalar(fuerza, tono); }
+                    }
+                }
+                Rectangle { // cada jalón alumbra desde el suelo
+                    visible: ventana.baile.hondo > 0
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 170 + 200 * ventana.muro; opacity: Math.max(0.55 * ventana.hondo, 0.6 * ventana.muro)
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "transparent" }
+                        GradientStop { position: 1; color: tololoche.color }
+                    }
+                }
+                Filo {
+                    id: electrica
+                    readonly property bool toca: ventana.fiesta && ventana.baile.cuerdas
+                    anchors { left: parent.left; right: parent.right }
+                    y: vMedia.conLetra ? cuerdas.centro + (cuerdas.verso?.height ?? 37) / 2 + 12 : cuerdas.centro - 60 // sin tachar el verso que suena
+                    height: vMedia.height - y - 14
+                    fuerza: toca ? ventana.raiz.fiesta.filo : 0
+                    color: ventana.raiz.fiesta.colores[1] ?? ventana.raiz.fiesta.color
+                    Connections {
+                        target: ventana.raiz.fiesta
+                        function onCanta(nota: real) { if (electrica.toca) electrica.seguir(nota); }
+                    }
+                }
+                Timer { running: ventana.muro > 0.4; interval: 180; repeat: true; onTriggered: chispas.estallar(vMedia.width * Math.random(), vMedia.height * (0.5 + 0.5 * Math.random()), 1) }
+                Impetu { // de los animes
+                    id: impetu
+                    visible: ventana.baile.impetu
+                    anchors.fill: parent
+                    centro: cuerdas.centro; colores: ventana.raiz.fiesta.colores
+                }
+                Tololoche {
+                    id: tololoche
+                    visible: ventana.baile.cuerdas
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 10 }
+                    height: 66
+                    color: ventana.raiz.fiesta.colores[0]; otro: "white"
+                }
+                Row { // los graves en el centro y los agudos hacia los lados
+                    visible: !ventana.baile.cuerdas
+                    anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
+                    spacing: 3
+                    Repeater {
+                        model: 55
+                        Rectangle {
+                            required property int index
+                            readonly property int lejos: Math.abs(index - 27)
+                            anchors.bottom: parent.bottom
+                            width: 7; radius: 3.5
+                            height: 8 + 250 * ventana.baile.barra * Math.pow(ventana.raiz.fiesta.barras[Math.min(lejos, 23)] ?? 0, 1.5) * (0.5 + 0.5 * ventana.raiz.fiesta.fuerza) * (1 - lejos / 40)
+                            readonly property var gama: ventana.raiz.fiesta.colores
+                            color: ventana.baile.arcoiris ? gama[(Math.floor(lejos / 4) + ventana.raiz.fiesta.golpes) % gama.length] : ventana.raiz.fiesta.color
+                            opacity: (vMedia.conLetra ? 0.30 : 0.65) - lejos * 0.006 // sin letra que tapar, más vivas
+                        }
+                    }
+                }
+                Repeater { // un anillo por golpe, desde la carátula
+                    model: 3
+                    Ondulado {
+                        id: anillo
+                        required property int index
+                        x: 18 + 58 - width / 2; y: 18 + 58 - height / 2
+                        width: 116; height: 116; onda: ventana.baile.onda; crestas: ventana.baile.crestas; forma: ventana.baile.forma; radio: 116 * ventana.baile.radio
+                        color: ventana.raiz.fiesta.color
+                        opacity: 0
+                        Connections {
+                            target: ventana.raiz.fiesta
+                            function onGolpesChanged() { if (ventana.fiesta && ventana.raiz.fiesta.golpes % 3 === anillo.index) crece.restart(); }
+                        }
+                        ParallelAnimation {
+                            id: crece
+                            NumberAnimation { target: anillo; property: "scale"; from: 0.9; to: 2.6; duration: 750; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: anillo; property: "opacity"; from: ventana.baile.anillo; to: 0; duration: 750 }
+                        }
+                    }
+                }
+                Chispas {
+                    id: chispas
+                    color: ventana.raiz.fiesta.color
+                    colores: ventana.baile.pieza || ventana.baile.arcoiris ? ventana.raiz.fiesta.colores : []
+                    pieza: ventana.baile.pieza; puerros: ventana.raiz.genero === "Vocaloid"; viento: ventana.baile.viento
+                    readonly property bool sube: pieza === "humo" // desde abajo
+                    readonly property bool caen: ["confeti", "lluvia", "petalo", "sakura"].includes(pieza) // de arriba
+                    vida: ventana.baile.vida; rapidez: ventana.baile.rapidez; peso: ventana.baile.peso
+                    anchors.fill: parent
+                    activa: ventana.panel === "media"
+                    Connections {
+                        target: ventana.raiz.fiesta
+                        function onGolpesChanged() { if (!ventana.fiesta) return;
+                            const n = 3 + ventana.baile.chispas * ventana.raiz.fiesta.pulso;
+                            if (chispas.sube) for (let i = 0; i < n * 0.25; i++) chispas.estallar(vMedia.width * Math.random(), vMedia.height, 1);
+                            else if (!chispas.caen) chispas.estallar(76, 76, n);
+                            else for (let i = 0; i < n * (["petalo", "sakura"].includes(chispas.pieza) ? 0.4 : 1.5); i++) chispas.estallar(vMedia.width * Math.random(), 4, 1);
+                        }
+                        function onEmpieza() { // el estribillo entra a lo grande
+                            if (ventana.panel !== "media") return;
+                            if (impetu.visible) impetu.barrer();
+                            const n = 8 + ventana.baile.chispas * 1.6;
+                            if (chispas.caen || chispas.sube) for (let i = 0; i < n * 2; i++) chispas.estallar(vMedia.width * Math.random(), chispas.sube ? vMedia.height * (0.6 + 0.4 * Math.random()) : 4, 1);
+                            else for (const x of [0.15, 0.5, 0.85]) chispas.estallar(vMedia.width * x, vMedia.height * 0.7, n);
+                        }
+                    }
+                }
+            }
+            Shape { // luz de vela tras la carátula; no llega a las esquinas de la tarjeta
+                id: vela
+                visible: ventana.baile.vela
+                x: 76 - width / 2; y: 76 - height / 2; width: 184; height: 184
+                ShapePath {
+                    strokeWidth: 0; strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: 92; centerY: 92; centerRadius: 92; focalX: 92; focalY: 92
+                        GradientStop { position: 0.55; color: Qt.alpha("#ffb35c", 0.75) }
+                        GradientStop { position: 1; color: Qt.alpha("#ffb35c", 0) }
+                    }
+                    PathAngleArc { centerX: 92; centerY: 92; radiusX: 92; radiusY: 92; sweepAngle: 360 }
+                }
+                SequentialAnimation on opacity { // parpadeo lento e irregular
+                    loops: Animation.Infinite; running: vMedia.abierta && vela.visible
+                    NumberAnimation { to: 0.9; duration: 900; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.6; duration: 500; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.8; duration: 700; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.5; duration: 1300; easing.type: Easing.InOutSine }
+                }
+            }
             ColumnLayout {
                 id: cuerpo
+                transform: Translate { x: (ventana.raiz.fiesta.golpes % 2 ? 1 : -1) * ventana.baile.tiembla * ventana.pulso; y: 9 * ventana.hondo }
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
                 spacing: 12
                 RowLayout {
                     spacing: 18
                     Ondulado { // el marco, y dentro la carátula con la misma forma
+                        id: marco
+                        Repeater { // cada jalón del bajo la desdobla en los colores del disco
+                            model: ventana.baile.eco ? 3 : 0
+                            Rectangle {
+                                required property int index
+                                z: -1 - index
+                                width: 116; height: 116; radius: marco.radio
+                                x: [1, -1, 0.4][index] * (14 + 5 * index) * Math.max(ventana.hondo, 0.5 * ventana.muro); y: [0.5, -0.4, 1][index] * (12 + 5 * index) * Math.max(ventana.hondo, 0.5 * ventana.muro)
+                                color: "transparent"
+                                border { width: 3; color: Qt.alpha(ventana.raiz.fiesta.colores[(index + 1) % ventana.raiz.fiesta.colores.length], 0.9 - 0.25 * index) }
+                                opacity: Math.min(1, 3 * Math.max(ventana.hondo, 0.5 * ventana.muro))
+                            }
+                        }
+                        property real vaiven: 0 // se mece, de -1 a 1
+                        SequentialAnimation on vaiven {
+                            loops: Animation.Infinite
+                            running: vMedia.abierta && ventana.baile.mece > 0
+                            paused: running && !vMedia.p?.isPlaying
+                            NumberAnimation { to: 1; duration: 1700; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: -1; duration: 1700; easing.type: Easing.InOutSine }
+                        }
                         implicitWidth: 116; implicitHeight: 116
-                        onda: 5
-                        color: ventana.raiz.tema.acento
+                        onda: ventana.baile.onda; crestas: ventana.baile.crestas; forma: ventana.baile.forma; radio: 116 * ventana.baile.radio
+                        scale: ventana.fiesta ? 0.9 + 0.1 * Math.min(1, ventana.raiz.audio?.volume ?? 0) : 1 // crece con el volumen
+                        transform: [
+                            Translate { x: 9 * ventana.cadera; y: 12 * ventana.agacha },
+                            Scale { origin { x: 58; y: 58 } xScale: 1 + ventana.baile.late * Math.max(ventana.pulso, 1.3 * ventana.hondo); yScale: xScale },
+                            Rotation { origin { x: 58; y: 58 } angle: (ventana.raiz.fiesta.golpes % 2 ? 1 : -1) * ventana.baile.gira * ventana.pulso + ventana.baile.mece * marco.vaiven + (ventana.fiesta ? ventana.baile.ladea : 0) + 7 * ventana.cadera }
+                        ]
+                        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+                        color: ventana.fiesta ? ventana.raiz.fiesta.color : ventana.tono
                         Item {
+                            id: disco
                             anchors { fill: parent; margins: 5 }
                             layer.enabled: true
                             layer.effect: MultiEffect { maskEnabled: true; maskSource: molde; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
-                            Rectangle { anchors.fill: parent; color: ventana.raiz.tema.alto }
+                            Rectangle { anchors.fill: parent; color: ventana.alto }
                             Text { anchors.centerIn: parent; text: "󰝚"; color: ventana.raiz.tema.suave; font { family: "CaskaydiaCove Nerd Font Propo"; pixelSize: 40 } }
                             Image { anchors.fill: parent; source: vMedia.p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize { width: 212; height: 212 } }
+                            Repeater { // los surcos y el agujero de un vinilo
+                                model: ventana.baile.vinilo ? 5 : 0
+                                Rectangle {
+                                    required property int index
+                                    anchors.centerIn: parent
+                                    width: [102, 86, 70, 54, 14][index]; height: width; radius: width / 2
+                                    color: index === 4 ? ventana.fondo : "transparent"
+                                    border { width: index === 4 ? 2 : 1; color: Qt.alpha("black", index === 4 ? 0.6 : 0.35) }
+                                }
+                            }
                         }
-                        Ondulado { id: molde; anchors { fill: parent; margins: 5 } onda: 5; color: "white"; layer.enabled: true; visible: false }
+                        NumberAnimation { // gira mientras suena, y se queda donde estaba al pausar
+                            id: vuelta
+                            target: disco; property: "rotation"; from: 0; to: 360; duration: 9000; loops: Animation.Infinite
+                            running: vMedia.abierta && ventana.baile.vinilo
+                            paused: running && !vMedia.p?.isPlaying
+                            onStopped: disco.rotation = 0
+                        }
+                        TapHandler { cursorShape: Qt.PointingHandCursor; onTapped: ventana.raiz.sigue = !ventana.raiz.sigue } // la fiesta, a mano
+                        Ondulado { id: molde; anchors { fill: parent; margins: 5 } onda: ventana.baile.onda; crestas: ventana.baile.crestas; forma: ventana.baile.forma; radio: 106 * ventana.baile.radio; color: "white"; layer.enabled: true; visible: false }
                     }
                     ColumnLayout {
                         spacing: 2
                         Letra { Layout.fillWidth: true; text: vMedia.p?.trackTitle ?? ""; font { pixelSize: 17; weight: Font.Bold } }
-                        Letra { Layout.fillWidth: true; text: vMedia.p?.trackArtist ?? ""; color: ventana.raiz.tema.suave }
+                        RowLayout {
+                            spacing: 8
+                            Letra { Layout.fillWidth: true; Layout.maximumWidth: implicitWidth + 1; text: vMedia.p?.trackArtist ?? ""; color: ventana.raiz.tema.suave }
+                            Ficha { // el género; si no se sabe, lo pregunta
+                                readonly property var estilo: ventana.raiz.fiesta.estilos[ventana.raiz.estilo]
+                                readonly property var animo: ventana.raiz.fiesta.animos[ventana.raiz.animo]
+                                visible: ventana.raiz.generoDe === ventana.raiz.cancion || !!estilo || !!animo
+                                implicitHeight: 24
+                                icono: animo?.icono ?? estilo?.icono ?? "󰝚"
+                                texto: [ventana.raiz.estilo !== "lofi" && ventana.raiz.genero || estilo?.nombre, animo?.nombre].filter(x => x).join(" · ") || "¿Qué estilo es?"
+                                activa: vMedia.eligiendo || (!estilo && !animo)
+                                onPulsada: vMedia.eligiendo = !vMedia.eligiendo
+                            }
+                            Item { Layout.fillWidth: true }
+                        }
                         RowLayout {
                             Layout.topMargin: 10
                             spacing: 8
-                            Boton { glifo: "󰒮"; onda: 2.5; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
-                            Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; implicitWidth: 84; implicitHeight: 48; onda: vMedia.p?.isPlaying ? 4 : 0; onPulsado: vMedia.p.togglePlaying() }
-                            Boton { glifo: "󰒭"; onda: 2.5; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
+                            Boton { glifo: "󰒮"; onda: 2.5; baile: ventana.baile; enabled: !!vMedia.p?.canGoPrevious; onPulsado: vMedia.p.previous() }
+                            Boton { glifo: vMedia.p?.isPlaying ? "󰏤" : "󰐊"; principal: true; baile: ventana.baile; implicitWidth: 84; implicitHeight: 48; onda: vMedia.p?.isPlaying ? 4 : 0; onPulsado: vMedia.p.togglePlaying() }
+                            Boton { glifo: "󰒭"; onda: 2.5; baile: ventana.baile; enabled: !!vMedia.p?.canGoNext; onPulsado: vMedia.p.next() }
                         }
                     }
                 }
@@ -503,14 +850,41 @@ PanelWindow {
                         valor: vMedia.dura > 0 ? Math.max(0, Math.min(1, ventana.raiz.segundo / vMedia.dura)) : 1
                         viva: !!vMedia.p?.isPlaying
                         movible: vMedia.movible
-                        tono: ventana.raiz.tema.acento
-                        resto: ventana.raiz.tema.alto
+                        tono: ventana.tono
+                        resto: ventana.alto
                         onBuscado: v => vMedia.ir(v * vMedia.dura)
                     }
                     Tiempo { text: vMedia.dura > 0 ? vMedia.minutos(vMedia.dura) : "–:––"; Layout.preferredWidth: 34; horizontalAlignment: Text.AlignRight }
                 }
+                Repeater { // lo que elijas queda para esta canción; otro clic lo quita
+                    model: [{ titulo: "Estilo", lista: ventana.raiz.fiesta.estilos, actual: ventana.raiz.estilo }, { titulo: "Ánimo", lista: ventana.raiz.fiesta.animos, actual: ventana.raiz.animo }]
+                    Flow {
+                        id: grupo
+                        required property int index
+                        required property var modelData
+                        visible: vMedia.eligiendo
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Letra { text: grupo.modelData.titulo; color: ventana.raiz.tema.suave; font.pixelSize: 13; height: 30; width: 46; verticalAlignment: Text.AlignVCenter }
+                        Repeater {
+                            model: Object.keys(grupo.modelData.lista)
+                            Ficha {
+                                required property string modelData
+                                icono: grupo.modelData.lista[modelData].icono
+                                texto: grupo.modelData.lista[modelData].nombre
+                                activa: grupo.modelData.actual === modelData
+                                onPulsada: {
+                                    const nuevo = activa ? "" : modelData, r = ventana.raiz;
+                                    // El del catálogo no se guarda como si lo hubieras elegido tú
+                                    if (grupo.index === 0) r.elegirBaile(nuevo, r.animo); else r.elegirBaile(r.genero ? "" : r.estilo, nuevo);
+                                }
+                            }
+                        }
+                    }
+                }
+                Item { visible: !vMedia.conLetra && ventana.fiesta; implicitHeight: 110 } // aquí se ven las frecuencias
                 RowLayout {
-                    visible: !vMedia.conLetra
+                    visible: !vMedia.conLetra && !ventana.fiesta
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 8
                     Dibujo { nombre: "fantasma-dormido"; sourceSize { width: 20; height: 20 } }
@@ -527,30 +901,29 @@ PanelWindow {
                     id: versos
                     visible: vMedia.conLetra
                     Layout.fillWidth: true
-                    implicitHeight: 156
-                    topMargin: 30; bottomMargin: 30 // fuera de los velos
+                    implicitHeight: !ventana.fiesta ? 156 : ventana.baile.cuerdas ? 258 : 236
+                    topMargin: sincronizada ? height / 2 - 16 : 30; bottomMargin: topMargin // el primero y el último también se centran
                     clip: true
-                    spacing: 10
-                    readonly property bool sincronizada: vMedia.conLetra && ventana.raiz.letra[0].t >= 0
-                    // Un poco antes, para alcanzar a leerla
-                    readonly property int suena: {
-                        if (!sincronizada) return -1;
-                        const s = ventana.raiz.segundo + 0.25, l = ventana.raiz.letra;
-                        let i = -1;
-                        while (i + 1 < l.length && l[i + 1].t <= s) i++;
-                        return i;
-                    }
+                    spacing: !ventana.fiesta ? 10 : ventana.baile.cuerdas ? 14 : 6 // con sitio para la cuerda y la púa
+                    readonly property bool sincronizada: ventana.raiz.sincronizada
+                    readonly property int suena: ventana.raiz.suena
                     model: vMedia.visible ? ventana.raiz.letra : []
+                    highlightFollowsCurrentItem: false
                     currentIndex: suena
-                    preferredHighlightBegin: height / 2 - 14; preferredHighlightEnd: height / 2 + 14
-                    highlightRangeMode: sincronizada ? ListView.ApplyRange : ListView.NoHighlightRange
-                    highlightMoveDuration: 380; highlightMoveVelocity: -1
-                    // Al cambiar la lista, ListView vuelve al primero: se lleva al que suena
-                    function acomodar() {
-                        forceLayout();
-                        currentIndex = Qt.binding(() => suena);
+                    // Los versos miden distinto: se calcula dónde queda centrado el que suena y se va hasta ahí
+                    function centrar(suave) {
+                        const antes = contentY;
+                        desliza.stop();
                         if (suena < 0) positionViewAtBeginning(); else positionViewAtIndex(suena, ListView.Center);
+                        if (!suave || contentY === antes) return;
+                        desliza.to = contentY;
+                        contentY = antes;
+                        desliza.start();
                     }
+                    NumberAnimation { id: desliza; target: versos; property: "contentY"; duration: 380; easing.type: Easing.OutCubic }
+                    function acomodar() { forceLayout(); centrar(false); }
+                    onSuenaChanged: { centrar(true); if (cuerdas.visible) cuerdas.rasgar(); }
+                    onMovementStarted: desliza.stop()
                     onModelChanged: Qt.callLater(acomodar)
                     onHeightChanged: Qt.callLater(acomodar) // al llegar la letra aún mide 0
                     delegate: Letra {
@@ -559,16 +932,46 @@ PanelWindow {
                         required property var modelData
                         readonly property bool ahora: index === versos.suena
                         width: vMedia.implicitWidth - 36 // la lista mide 0 hasta que se muestra
-                        text: modelData.texto || "•  •  •" // un trozo sin voz
+                        // Como en los subtítulos de un opening: lo cantado se va pintando
+                        readonly property bool karaoke: ahora && ventana.fiesta && ventana.baile.karaoke
+                        readonly property int cantadas: karaoke && cuerdas.lleva >= 0 ? Math.ceil(cuerdas.lleva * modelData.texto.length) : 9999
+                        function limpio(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+                        text: karaoke && modelData.texto ? limpio(modelData.texto.slice(0, cantadas)) + `<font color="#ffffff">${limpio(modelData.texto.slice(cantadas))}</font>` : modelData.texto || "•  •  •" // un trozo sin voz
+                        readonly property bool sueltas: ahora && ventana.fiesta && ventana.baile.palabras && versos.sincronizada && !!modelData.texto
+                        Loader { // palabra por palabra
+                            active: verso.sueltas; anchors.fill: parent
+                            sourceComponent: Cantada {
+                                texto: verso.modelData.texto; letra: verso.font; margen: verso.leftPadding
+                                cantadas: cuerdas.lleva >= 0 ? Math.ceil(cuerdas.lleva * texto.length) : 9999
+                                color: ventana.tono; otro: ventana.raiz.fiesta.colores[1] ?? color; oscuro: ventana.fondo
+                            }
+                        }
+                        textFormat: karaoke ? Text.StyledText : Text.PlainText
+                        style: karaoke ? Text.Outline : Text.Normal; styleColor: ventana.fondo
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
-                        font { pixelSize: 17; weight: Font.Bold }
-                        color: ahora ? ventana.raiz.tema.acento : ventana.raiz.tema.texto
-                        opacity: ahora || !versos.sincronizada ? 1 : index < versos.suena ? 0.3 : 0.5
-                        scale: ahora ? 1 : 0.88
+                        leftPadding: ventana.perreo ? 50 : ventana.fiesta ? 32 : 0; rightPadding: leftPadding // para crecer con cada golpe sin cortarse
+                        font { pixelSize: ventana.fiesta ? 27 : 17; weight: ahora ? Font.Black : Font.DemiBold }
+                        Rectangle { // un fondo liso lo separa de la fiesta y de los demás
+                            z: -1
+                            anchors.centerIn: parent
+                            width: verso.contentWidth + 40; height: parent.height + 6; radius: 18
+                            color: Qt.alpha(ventana.fondo, 0.82)
+                            border { width: 2; color: Qt.alpha(ventana.raiz.fiesta.color, 0.35 + 0.65 * ventana.pulso) }
+                            opacity: verso.ahora && ventana.fiesta && !ventana.baile.cuerdas && !ventana.baile.karaoke ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 200 } }
+                        }
+                        color: sueltas ? "transparent" : !ahora ? ventana.raiz.tema.texto : ventana.tono
+                        readonly property bool cabe: y + height * 0.18 >= versos.contentY && y + height * 0.82 <= versos.contentY + versos.height
+                        opacity: ahora || !versos.sincronizada ? 1 : ventana.fiesta && !cabe ? 0 : (index < versos.suena ? 0.25 : 0.42) + (ventana.fiesta ? 0.2 : 0) // con fiesta detrás, más claros
+                        scale: ahora ? 1 : ventana.fiesta ? 0.64 : 0.86
+                        transform: [
+                            Scale { origin { x: verso.width / 2; y: verso.height / 2 } xScale: 1 + (verso.ahora ? ventana.baile.verso : 0) * Math.max(ventana.pulso, 1.2 * ventana.hondo, 1.3 * ventana.muro); yScale: xScale },
+                            Translate { x: verso.ahora ? 10 * ventana.cadera : 0; y: verso.ahora ? 6 * ventana.agacha : 0 }
+                        ]
                         Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                         Behavior on opacity { NumberAnimation { duration: 320 } }
-                        Behavior on color { ColorAnimation { duration: 320 } }
+                        Behavior on color { enabled: !ventana.baile.palabras; ColorAnimation { duration: 320 } }
                         TapHandler { enabled: versos.sincronizada && vMedia.movible; onTapped: vMedia.ir(verso.modelData.t) }
                     }
                     // Se desvanece arriba y abajo

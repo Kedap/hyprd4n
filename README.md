@@ -480,10 +480,43 @@ copia: clic derecho en el calendario → Propiedades → **Soporte sin conexión
 esté abierto.
 
 Con un panel abierto, los avisos salen en una burbuja debajo y no te quitan los controles.
+El volumen y el brillo salen igual, como un pasillo de Pac-Man: al subir se come a los fantasmas y al
+bajar lo persiguen. Se arrastra o se mueve con la rueda.
+
+El panel de música toma los colores de la carátula: fondo, botones, avance y el verso que suena.
+
+Con él abierto hay fiesta desde que cambias el volumen hasta
+que cierras el panel, pausas o pasa otra canción (un clic en la carátula la enciende o la apaga).
+También en el estribillo: las líneas que vuelven (`shell/bin/estribillo.py`) o, si la letra no lo dice,
+cuando la canción recupera la fuerza. Mientras dura, la letra crece, la tarjeta late con los graves y
+dibuja las frecuencias. Cada género baila a su manera y da su forma a la carátula y los botones: picos
+en el rock, engranaje en la electrónica, letra palabra por palabra en lo urbano (y, si es
+reguetón, todo se mece con el dembow), flor en lo latino, un vinilo que gira en el lo-fi, luz
+de vela y pétalos en el bolero; en los openings de anime y Vocaloid, flores de cerezo, la letra que se
+pinta como en un karaoke y, al entrar el estribillo, franjas y líneas de velocidad; en los corridos tumbados,
+seis cuerdas que siguen el contorno de la letra, con una púa que avanza con el verso (calculado:
+la letra solo trae cuándo empieza cada uno). Las guitarras pulsan esas cuerdas, el tololoche
+las tres gruesas de abajo, y cuando entran todos a la vez se rasguean;
+mientras la banda entera toca por encima de lo normal, tiemblan sin parar, y una guitarra
+eléctrica entra como una línea encendida que sigue la melodía. Un clic en el género (o en «¿Qué estilo
+es?») deja elegir otro, y un ánimo: melancólica, romántica o eufórica. Se recuerda para esa canción en
+`~/.config/hypr-shell/bailes`.
+Si no hay letra, la fiesta empieza sola y las frecuencias ocupan su lugar; un hip-hop sin letra se trata
+como lo-fi.
+`shell/bin/ritmo.py` mide lo que suena por la salida, no el micrófono, solo con el panel abierto y la
+canción sonando, y no guarda nada.
 
 La letra viene de [LRCLIB](https://lrclib.net) (`shell/bin/letras.sh`): al abrir el panel de
 música se le mandan el título, el artista, el álbum y la duración. Lo encontrado se guarda en
-`~/.cache/hypr-shell/letras`.
+`~/.cache/hypr-shell/letras`. El género viene del catálogo de
+iTunes y el de Deezer (`shell/bin/genero.sh`), a los que se les mandan solo el título y el artista; queda en
+`~/.cache/hypr-shell/generos`. Un opening suele estar como J-pop o rock: se reconoce porque muchos artistas
+lo versionan en discos de anime (otra pregunta a iTunes, con el título).
+Cuenta la canción exacta; si solo aparece el artista, o si es música mexicana reciente (ningún catálogo
+nombra los corridos tumbados), `shell/bin/oido.py` puede decidir por el sonido: escucha 15 segundos de la
+salida, con el panel abierto, y si no lo tiene claro se queda lo del catálogo. Viene activado en el lab y
+no en la lite; `isla_oido = true` o `false` en `maquina.lua` lo cambia. No pide nada más que Python; para
+recalcular sus pesos, `shell/oido/entrenar.py`.
 
 Algunos reproductores, como SimpMusic, no publican en Linux ni la duración ni por dónde van: la
 duración sale de LRCLIB y el avance lo cuenta la isla (por eso lleva «~»). Si adelantas dentro

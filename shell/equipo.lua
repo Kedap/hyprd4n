@@ -39,6 +39,9 @@ function M.aplicar(opciones, perfil)
     end
 
     if opciones.isla ~= nil then hl.env("HYPR_ISLA", opciones.isla and "si" or "no") end
+    local oido = opciones.isla_oido
+    if oido == nil then oido = perfil == "lab" end
+    hl.env("HYPR_ISLA_OIDO", oido and "1" or "0")
     hl.env("HYPR_ISLA_AVISOS_FIJOS", opciones.isla_avisos_fijos and "1" or "0")
 end
 

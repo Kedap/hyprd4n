@@ -61,11 +61,12 @@ ShellRoot {
     // Solo se pide con el panel abierto: el título y el artista van a lrclib.net
     property var letra: []         // [{ t: segundos o -1, texto }]
     property string letraDe: ""    // de qué canción es "letra"
+    property bool instrumental: false // se buscó y no tiene
     readonly property bool buscandoLetra: letrero.running || esperaLetra.running
     readonly property string cancion: reproductor ? [reproductor.trackTitle, reproductor.trackArtist, reproductor.trackAlbum].join("\n") : ""
     readonly property bool quiereLetra: abierto === "media" && cancion !== "" && cancion !== letraDe
     onQuiereLetraChanged: if (quiereLetra) esperaLetra.restart()
-    onCancionChanged: { letra = []; letraDe = ""; duraLetra = 0; Qt.callLater(otraCancion); if (quiereLetra) esperaLetra.restart(); }
+    onCancionChanged: { sigue = instrumental = false; genero = estilo = animo = duda = generoDe = ""; if (abierto === "media") esperaGenero.restart(); letra = []; letraDe = ""; duraLetra = 0; Qt.callLater(otraCancion); if (quiereLetra) esperaLetra.restart(); }
     // Al cambiar de canción los datos llegan por partes, y puedes estar pasando varias
     Timer {
         id: esperaLetra
@@ -75,7 +76,7 @@ ShellRoot {
             if (letrero.running) { restart(); return; }
             const p = estado.reproductor;
             letrero.para = estado.cancion;
-            letrero.command = [Quickshell.shellPath("../bin/letras.sh"), p.trackTitle, p.trackArtist, p.trackAlbum, String(estado.ciega ? 0 : Math.round(p.length))];
+            letrero.command = ["bash", "-c", 'set -o pipefail; "$0/letras.sh" "$@" | "$0/estribillo.py" || echo "!"', Quickshell.shellPath("../bin"), p.trackTitle, p.trackArtist, p.trackAlbum, String(estado.ciega ? 0 : Math.round(p.length))];
             letrero.running = true;
         }
     }
@@ -88,10 +89,80 @@ ShellRoot {
                 const lineas = text.split("\n").filter(l => l.includes("\t"));
                 if (lineas[0]?.startsWith("=")) estado.duraLetra = Number(lineas.shift().slice(2));
                 estado.letra = lineas.map(l => {
-                    const i = l.indexOf("\t"), t = l.slice(0, i);
-                    return { t: t === "-" ? -1 : Number(t), texto: l.slice(i + 1) };
+                    const [t, texto, coro] = l.split("\t");
+                    return { t: t === "-" ? -1 : Number(t), texto: texto, coro: coro === "*" };
                 });
                 estado.letraDe = estado.cancion;
+                estado.instrumental = !lineas.length && !text.startsWith("!"); // "!": no se pudo preguntar
+                estado.afinar();
+            }
+        }
+    }
+
+    // --- género de la canción ---
+    // También solo con el panel abierto: el título y el artista van a itunes.apple.com
+    property string genero: ""
+    property string estilo: ""     // cómo baila: los de Fiesta.qml
+    property string animo: ""      // solo si lo eligió la persona
+    property string generoDe: ""
+    // Si el catálogo duda, decide el sonido. Solo en los equipos que lo piden (isla_oido)
+    property string duda: ""
+    Process {
+        id: oido
+        property string para
+        running: Quickshell.env("HYPR_ISLA_OIDO") === "1" && estado.duda !== "" && estado.fiesta.escucha && estado.fiesta.salida !== ""
+        command: [Quickshell.shellPath("../bin/oido.py"), estado.fiesta.salida, estado.duda === "todo" ? "" : estado.duda]
+        onStarted: para = estado.cancion
+        stdout: SplitParser {
+            onRead: linea => {
+                if (oido.para !== estado.cancion || !estado.duda || memoria.running) return;
+                estado.duda = "";
+                Quickshell.execDetached([Quickshell.shellPath("../bin/genero.sh"), "--oido", linea, estado.reproductor.trackTitle, estado.reproductor.trackArtist]);
+                estado.genero = linea === "tumbado" ? "Corridos tumbados" : linea === "latina" ? "Música latina" : "";
+                estado.estilo = linea;
+                estado.afinar();
+            }
+        }
+    }
+    function elegirBaile(unEstilo: string, unAnimo: string): void { // vacíos: el del catálogo, y ninguno
+        if (!reproductor || memoria.running) return;
+        memoria.command = [Quickshell.shellPath("../bin/genero.sh"), "--poner", unEstilo, unAnimo, reproductor.trackTitle, reproductor.trackArtist];
+        memoria.running = true;
+        memoria.delCatalogo = !unEstilo;
+        if (unEstilo) genero = duda = "";
+        if (!genero) estilo = unEstilo;
+        animo = unAnimo;
+        sigue = true; // se ve al momento
+    }
+    // Para el catálogo un beat sin letra es hip-hop, pero suena a otra cosa
+    function afinar(): void {
+        if (instrumental && generoDe === cancion && estilo === "urbano") estilo = "lofi";
+        if (instrumental && fiesta.escucha) sigue = true;
+    }
+    Process { id: memoria; property bool delCatalogo; onExited: if (delCatalogo) estado.generoDe = "" } // se vuelve a leer
+    readonly property bool quiereGenero: abierto === "media" && cancion !== "" && cancion !== generoDe
+    onQuiereGeneroChanged: if (quiereGenero) esperaGenero.restart()
+    Timer {
+        id: esperaGenero
+        interval: 600
+        onTriggered: {
+            if (estado.abierto !== "media" || !estado.cancion || estado.cancion === estado.generoDe) return;
+            if (catalogo.running) { restart(); return; }
+            catalogo.para = estado.cancion;
+            catalogo.command = [Quickshell.shellPath("../bin/genero.sh"), estado.reproductor.trackTitle, estado.reproductor.trackArtist];
+            catalogo.running = true;
+        }
+    }
+    Process {
+        id: catalogo
+        property string para
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (catalogo.para !== estado.cancion) return; // ya suena otra
+                [estado.estilo, estado.genero, estado.animo, estado.duda] = [...text.replace("\n", "").split("\t"), "", "", "", ""];
+                if (!estado.estilo) estado.duda = "todo";
+                estado.generoDe = estado.cancion;
+                estado.afinar();
             }
         }
     }
@@ -104,7 +175,7 @@ ShellRoot {
     property var porPoner: ({})    // pantalla → último valor pedido
     readonly property string guion: Quickshell.shellPath("../bin/brillo.sh")
 
-    function mostrarNivel(cual: string): void { nivel = cual; if (!sostenido) seVa.restart(); }
+    function mostrarNivel(cual: string): void { nivel = cual; if (cual === "volumen" && abierto === "media") sigue = true; if (!sostenido) seVa.restart(); }
     property bool sostenido: false // con el puntero encima no se va
     function sostener(si: bool): void { sostenido = si; if (si) seVa.stop(); else if (nivel) seVa.restart(); }
     function ponerVolumen(v: real): void {
@@ -148,7 +219,31 @@ ShellRoot {
             }
         }
     }
-    Timer { id: seVa; interval: 1500; onTriggered: estado.nivel = "" }
+    readonly property bool sincronizada: letra.length > 0 && letra[0].t >= 0
+    readonly property int suena: { // el verso; un poco antes, para alcanzar a leerlo
+        if (!sincronizada) return -1;
+        const s = segundo + 0.25, l = letra;
+        let i = -1;
+        while (i + 1 < l.length && l[i + 1].t <= s) i++;
+        return i;
+    }
+    // Con la canción abierta hay fiesta desde que se cambia el volumen (o se toca la carátula) hasta
+    // cerrar el panel, pausar o pasar de canción; en lo instrumental, desde que empieza; y siempre en el estribillo o, si la letra no lo
+    // dice, cuando la música vuelve con fuerza
+    property bool sigue: false
+    onAbiertoChanged: sigue = false
+    onCoroChanged: if (coro) Qt.callLater(fiesta.estallar)
+    readonly property bool coro: sincronizada && letra.some(l => l.coro) ? !!letra[suena]?.coro : fiesta.subidon
+    readonly property Fiesta fiesta: Fiesta {
+        salida: estado.salida?.name ?? ""
+        escucha: estado.abierto === "media" && !estado.audio?.muted && !!estado.reproductor?.isPlaying
+        activa: escucha && (estado.sigue || estado.coro)
+        onEscuchaChanged: estado.sigue = escucha && estado.instrumental
+        estilo: estado.estilo; animo: estado.animo
+        caratula: estado.abierto === "media" ? estado.reproductor?.trackArtUrl ?? "" : ""
+        deReserva: [estado.tema.acento, estado.tema.cielo, estado.tema.lila]
+    }
+    Timer { id: seVa; interval: estado.abierto === "media" ? 2500 : 1500; onTriggered: estado.nivel = "" }
     PwObjectTracker { objects: [estado.salida] }
     // Al arrancar o cambiar de salida el volumen llega solo: eso no se enseña
     onSalidaChanged: asentar.restart()
