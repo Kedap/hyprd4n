@@ -31,7 +31,7 @@ F
 cat >"$TMP/bin/hyprctl" <<'F'
 #!/bin/bash
 case $1 in
-  monitors) echo '[{"name":"A","focused":false,"activeWorkspace":{"id":1},"specialWorkspace":{"id":0}},{"name":"B","focused":true,"activeWorkspace":{"id":2},"specialWorkspace":{"id":0}}]' ;;
+  monitors) echo '[{"name":"A","focused":false,"width":800,"height":600,"scale":1,"activeWorkspace":{"id":1},"specialWorkspace":{"id":0}},{"name":"B","focused":true,"width":1000,"height":2000,"scale":2,"transform":1,"activeWorkspace":{"id":2},"specialWorkspace":{"id":0}}]' ;;
   clients) echo '[{"class":"kitty","title":"a & b","at":[10,20],"size":[300,200],"workspace":{"id":1},"focusHistoryID":1,"mapped":true,"hidden":false},{"class":"oculta","title":"x","at":[0,0],"size":[9,9],"workspace":{"id":3},"focusHistoryID":2,"mapped":true,"hidden":false},{"class":"librewolf","title":"activa","at":[1920,0],"size":[800,600],"workspace":{"id":2},"focusHistoryID":0,"mapped":true,"hidden":false}]' ;;
 esac
 F
@@ -89,6 +89,37 @@ espera() { [ $(($(cat "$TMP/foto") - $(cat "$TMP/cierre"))) -ge 500 ] && echo si
 correr "" "12 0"; es sin_menu_en_pantalla si "$(espera)"
 correr "" "11 0" "0 0"; es sin_menu_en_ventana si "$(espera)"
 correr "" "10 0"; es sin_menu_en_area si "$(espera)"
+
+# --- dibujar --- (d u = códigos 18 y 19)
+: >"$TMP/log"; correr "" "1"; es sin_satty_no_se_ofrece 0 "$(PATH="$TMP/bin:$PATH" command -v satty >/dev/null && echo 0 || grep -c Dibujar "$TMP/filas.1")"
+# satty falso: con DIBUJA guarda en -o, como Enter; sin él, como Esc
+cat >"$TMP/bin/satty" <<'F'
+#!/bin/bash
+while [ $# -gt 0 ]; do case $1 in -f) de=$2 ;; -o) a=$2 ;; --resize) echo "$2" >"$TMP/tam" ;; esac; shift; done
+echo "satty ${de##*/} ${a##*/}" >>"$TMP/log"; [ -z "$DIBUJA" ] || echo DIBUJO >"${a//%%/%}"
+F
+chmod +x "$TMP/bin/satty"
+CARPETA="$TMP/home/Imagenes/Capturas de pantalla"
+nombres() { (LC_ALL=C; cd "$CARPETA" 2>/dev/null && printf '%s|' *.png) | sed -E 's/Captura_[0-9]{4}-[0-9-]+_[0-9-]+/C/g'; }
+seguir() { : >"$TMP/log"; HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" PATH="$TMP/bin:$PATH" timeout 10 "$CAP" "$1" >/dev/null 2>"$TMP/err"; rc=$?; }
+DIBUJA=1 AREA='5,6 70x80' correr "" "18 0"
+es tecla_d 'grim -g 5,6 70x80' "$(head -1 "$TMP/log")"
+es editor_al_80_del_monitor_girado 800x400 "$(cat "$TMP/tam")"
+es dibujo_aparte "C.png|C_dibujo.png|" "$(nombres)"
+es dibujo_avisa_una_vez 1 "$(grep -c '^aviso' "$TMP/log")"
+es menu_ofrece_dibujar 2 "$(grep -c Dibujar "$TMP/filas.1")"
+DIBUJA=1 seguir dibujar-ultima
+es no_pisa_el_dibujo "C.png|C_dibujo-2.png|C_dibujo.png|" "$(nombres)"
+es ultima_es_la_captura si "$(grep -qE '^satty Captura_[0-9_-]+\.png ' "$TMP/log" && echo si)"
+AREA='5,6 70x80' correr dibujar
+es esc_no_guarda_dibujo "C.png| 0 0" "$(nombres) $rc $(grep -c '^aviso' "$TMP/log")"
+correr dibujar; es dibujar_cancelado "0 0" "$rc $(fotos)"
+correr "" "19 0"; es ultima_sin_capturas "0 aviso|" "$rc $(log)"
+mkdir -p "$CARPETA"; for f in 2026-01-02_10-00-00 2026-01-03_09-00-00 2026-01-01_23-00-00; do echo PNG >"$CARPETA/Captura_$f.png"; done
+echo x >"$CARPETA/otra.png"; seguir dibujar-ultima
+es elige_la_mas_reciente "satty Captura_2026-01-03_09-00-00.png Captura_2026-01-03_09-00-00_dibujo.png" "$(cat "$TMP/log")"
+correr "" "0 6"; es enter_en_dibujar_ultima "aviso|" "$(log)"
+correr "" "18 0"; es sin_menu_al_dibujar si "$(espera)"
 
 # --- grabación --- (g t s = códigos 15-17)
 cat >"$TMP/bin/gpu-screen-recorder" <<'F'

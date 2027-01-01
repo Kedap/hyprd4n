@@ -153,11 +153,17 @@ anterior. En todos, Escape cierra. Enter sin resultados no hace nada, salvo en `
 | `tarea` (Super+Shift+T) | la manda a Todoist, que entiende «Revisar PR mañana 9am #codefy @etiqueta p1» en el idioma de tu cuenta. El aviso dice cómo quedó; solo suenan las que tienen hora. La primera vez pide el token (Ajustes → Integraciones → Desarrollador) y lo guarda en el llavero con `secret-tool`, de `libsecret` |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
-| `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `g` grabar un área, `t` esta pantalla, `s` con sonido |
+| `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `d` dibujar sobre un área, `u` sobre la última captura; `g` grabar un área, `t` esta pantalla, `s` con sonido |
 | `notificaciones` | historial (solo con mako; el lab usa la isla) |
 
 Las capturas se copian y se guardan en `Imágenes/Capturas de pantalla`. Al elegir
 un área, un clic sin arrastrar toma la ventana de debajo.
+
+Para dibujar se abre [Satty](https://github.com/gabm/Satty), y sin él el menú no lo ofrece. Enter
+copia el dibujo, lo guarda junto a la captura (`…_dibujo.png`) y cierra; Escape cierra sin
+guardarlo. Teclas: `z` flecha, `r` rectángulo, `e` elipse, `p` lápiz, `h` resaltador, `t` texto,
+`m` números, `u` desenfocar y `Shift+X` tapar en negro, mejor para datos privados. En Fedora,
+Satty está en el repositorio Terra, de terceros.
 
 Las grabaciones van a `Vídeos/Grabaciones` y, al terminar, el archivo queda copiado para
 pegarlo en un chat. Se terminan con Print y `g`, o con un clic en el punto rojo de la barra
@@ -257,7 +263,7 @@ Para quitar solo la entrada lite, ejecuta
 `sudo rm /usr/local/share/wayland-sessions/hyprland-lite.desktop`.
 
 - En **Fedora 44 y 45** se usa el COPR `lionheartp/Hyprland`, mantenido por un particular.
-  El instalador pide también `gpu-screen-recorder` y `tela-icon-theme` si están en
+  El instalador pide también `gpu-screen-recorder`, `satty` y `tela-icon-theme` si están en
   los repositorios habilitados. Si aún usas ML4W con archivos `.conf`, revisa la
   compatibilidad con Lua antes de actualizar el compositor que comparten las sesiones.
 - **Isla y bloqueo animado** usan `quickshell` (en ese COPR). Para las figuras del

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Capturas y grabaciones de pantalla: las copia, las guarda y avisa.
-# Uso: captura.sh [area|ventana|pantalla|escritorio|repetir]
+# Uso: captura.sh [area|ventana|pantalla|escritorio|repetir|dibujar|dibujar-ultima]
 #                 [grabar-area|grabar|grabar-sonido|detener|estado]
 # Sin argumento, el menú. "estado" es el JSON para waybar.
 set -euo pipefail
@@ -19,14 +19,54 @@ ventanas() {
     | ["\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])", (.title, .class | gsub("\\s+"; " "))] | join("\t")'
 }
 
-tomar() { # argumentos de grim
-  local dir archivo
-  dir="$(xdg-user-dir PICTURES)/Capturas de pantalla"
+carpeta() { echo "$(xdg-user-dir PICTURES)/Capturas de pantalla"; }
+avisar() { notify-send -a Captura -i "$2" "$1" "${2##*/}" || true; } # TÍTULO ARCHIVO
+
+guardar() { # argumentos de grim; deja la ruta en $archivo
+  local dir
+  dir=$(carpeta)
   mkdir -p "$dir"
   archivo="$dir/Captura_$(date +%Y-%m-%d_%H-%M-%S).png"
   grim "$@" "$archivo"
   wl-copy --type image/png <"$archivo"
-  notify-send -a Captura -i "$archivo" "Captura copiada" "${archivo##*/}" || true
+}
+
+tomar() { # argumentos de grim
+  local archivo
+  guardar "$@"
+  avisar "Captura copiada" "$archivo"
+}
+
+# Enter copia, guarda el dibujo junto a la captura y cierra; Esc cierra sin guardar.
+dibujar() { # ARCHIVO
+  local base=${1%.png}_dibujo destino tam n=2
+  destino=$base.png
+  while [ -e "$destino" ]; do destino=$base-$n.png; n=$((n + 1)); done
+  # Sin esto, en un área pequeña las barras del editor tapan casi toda la imagen
+  tam=$(hyprctl monitors -j | jq -er '.[] | select(.focused) as $m | $m | [.width, .height] as [$a, $b]
+    | (if (.transform // 0) % 2 == 1 then [$b, $a] else [$a, $b] end) | map(. / $m.scale * 0.8 | floor) | join("x")' 2>/dev/null) || tam=smart
+  # Satty lee los % del nombre como partes de la fecha
+  satty -f "$1" -o "${destino//%/%%}" --copy-command "wl-copy --type image/png" --floating-hack --resize "$tam" \
+    --initial-tool arrow --actions-on-enter save-to-clipboard,save-to-file,exit --actions-on-escape exit \
+    --disable-notifications
+  if [ -e "$destino" ]; then avisar "Dibujo copiado" "$destino"; fi
+}
+
+dibujar_area() {
+  local g archivo
+  g=$(elegir_area) || return 0
+  echo "$g" >"$ultima"
+  guardar -g "$g"
+  dibujar "$archivo"
+}
+
+dibujar_ultima() {
+  local f reciente=""
+  for f in "$(carpeta)"/Captura_*.png; do # la fecha del nombre ya las ordena
+    if [ -e "$f" ] && [[ $f != *_dibujo*.png ]]; then reciente=$f; fi
+  done
+  if [ -n "$reciente" ]; then dibujar "$reciente"
+  else notify-send -a Captura "No hay capturas" "Toma una con Print" || true; fi
 }
 
 monitor() { hyprctl monitors -j | jq -r '.[] | select(.focused) | .name'; }
@@ -115,6 +155,8 @@ capturar() {
     pantalla) tomar -o "$(monitor)" ;;
     escritorio) tomar ;;
     repetir) if [ -s "$ultima" ]; then tomar -g "$(<"$ultima")"; else area; fi ;;
+    dibujar) dibujar_area ;;
+    dibujar-ultima) dibujar_ultima ;;
     grabar-area)
       local g
       g=$(elegir_area) || return 0
@@ -132,32 +174,41 @@ capturar() {
 if [ -n "${1:-}" ]; then capturar "$1"; exit; fi
 
 preparar_colores
-modos=(area ventana pantalla escritorio repetir)
+teclas=(a v p e r g t s d u) # kb-custom-1 a 10
+modos=() letras=() filas=()
+opcion() { # MODO ICONO TECLA NOMBRE
+  modos+=("$1") letras+=("$3")
+  filas+=("$2  <span font='Google Sans Flex,Rubik 13' rise='2pt'><b>$3</b>   $4</span>")
+}
+opcion area 󰩭 a 'Área'
+opcion ventana 󰖲 v 'Ventana'
+opcion pantalla 󰍹 p 'Esta pantalla'
+opcion escritorio 󰍺 e 'Todo el escritorio'
+opcion repetir 󰑐 r 'Repetir la última área'
+if command -v satty >/dev/null; then
+  opcion dibujar 󰏫 d 'Dibujar sobre un área'
+  opcion dibujar-ultima 󰋩 u 'Dibujar sobre la última captura'
+fi
 fila_inicial=0
-if grabando; then modos+=(detener); fila_inicial=5
-elif command -v gpu-screen-recorder >/dev/null; then modos+=(grabar-area grabar grabar-sonido); fi
-fila() { printf "%s  <span font='Google Sans Flex,Rubik 13' rise='2pt'><b>%s</b>   %s</span>\n" "$1" "$2" "$3"; }
+if grabando; then
+  fila_inicial=${#modos[@]}
+  opcion detener 󰓛 g 'Detener la grabación'
+elif command -v gpu-screen-recorder >/dev/null; then
+  opcion grabar-area 󰑊 g 'Grabar un área'
+  opcion grabar 󰻂 t 'Grabar esta pantalla'
+  opcion grabar-sonido 󰕾 s 'Grabar esta pantalla con sonido'
+fi
+atajos=()
+for n in "${!teclas[@]}"; do atajos+=("-kb-custom-$((n + 1))" "${teclas[n]}"); done
 rc=0
-i=$({
-  fila 󰩭 a 'Área'
-  fila 󰖲 v 'Ventana'
-  fila 󰍹 p 'Esta pantalla'
-  fila 󰍺 e 'Todo el escritorio'
-  fila 󰑐 r 'Repetir la última área'
-  case ${modos[5]:-} in
-    detener) fila 󰓛 g 'Detener la grabación' ;;
-    grabar-area)
-      fila 󰑊 g 'Grabar un área'
-      fila 󰻂 t 'Grabar esta pantalla'
-      fila 󰕾 s 'Grabar esta pantalla con sonido' ;;
-  esac
-} | elegir captura -p Capturar -markup-rows -selected-row $fila_inicial \
-  -kb-custom-1 a -kb-custom-2 v -kb-custom-3 p -kb-custom-4 e -kb-custom-5 r \
-  -kb-custom-6 g -kb-custom-7 t -kb-custom-8 s) || rc=$?
+i=$(printf '%s\n' "${filas[@]}" |
+  elegir captura -p Capturar -markup-rows -selected-row "$fila_inicial" "${atajos[@]}") || rc=$?
 case $rc in
-  0) ;;
-  1[0-7]) i=$((rc - 10)) ;;
+  0) modo=${modos[i]:-} ;;
+  1[0-9])
+    modo=""
+    for n in "${!letras[@]}"; do if [ "${letras[n]}" = "${teclas[rc - 10]}" ]; then modo=${modos[n]}; fi; done ;;
   *) exit $rc ;;
 esac
 sleep "$cierre"
-if [ -n "${modos[i]:-}" ]; then capturar "${modos[i]}"; fi
+if [ -n "$modo" ]; then capturar "$modo"; fi

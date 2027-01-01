@@ -20,7 +20,7 @@ if command -v dnf >/dev/null; then
     ImageMagick fzf fish kitty tmux qalculate libnotify pulseaudio-utils nm-connection-editor pavucontrol \
     brightnessctl ddcutil python3-gobject python3-dateutil at-spi2-core pinentry-gnome3 bubblewrap glycin-loaders librsvg2 pipx gnome-keyring btop Thunar lua curl xdg-user-dirs
   # Solo si los ofrecen los repositorios habilitados en este equipo.
-  sudo dnf install --skip-unavailable gpu-screen-recorder tela-icon-theme
+  sudo dnf install --skip-unavailable gpu-screen-recorder satty tela-icon-theme
   # rofi-rbw 1.7 necesita el campo uris de rbw list --raw (desde 1.15).
   export PATH="$HOME/.local/bin:$PATH"
   if ! printf '%s\n' 1.15.0 "$(rbw --version | cut -d' ' -f2)" | sort -VC; then
@@ -45,7 +45,7 @@ if command -v dnf >/dev/null; then
   command -v rofi-rbw >/dev/null || pipx install rofi-rbw
 elif command -v pacman >/dev/null; then
   sudo pacman -S --needed hyprland hyprlock hypridle hyprpicker hyprpolkitagent xdg-desktop-portal-hyprland matugen \
-    waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp gpu-screen-recorder rbw rofi-rbw gammastep playerctl jq \
+    waybar mako rofi swaybg cliphist wl-clipboard wtype grim slurp gpu-screen-recorder satty rbw rofi-rbw gammastep playerctl jq \
     imagemagick fzf fish kitty tmux libqalculate libnotify libpulse nm-connection-editor pavucontrol \
     brightnessctl ddcutil python-gobject python-dateutil at-spi2-core pinentry gnome-keyring btop thunar lua curl
 else
