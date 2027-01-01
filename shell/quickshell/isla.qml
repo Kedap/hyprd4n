@@ -9,6 +9,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
 import Quickshell.Services.Pipewire
+import "pena.js" as Pena
 
 ShellRoot {
     id: estado
@@ -104,6 +105,7 @@ ShellRoot {
     property string genero: ""
     property string estilo: ""     // cómo baila: los de Fiesta.qml
     property string animo: ""      // solo si lo eligió la persona
+    readonly property bool pareceTriste: !animo && generoDe === cancion && Pena.triste(letra.map(l => l.texto))
     property string generoDe: ""
     // Si el catálogo duda, decide el sonido. Solo en los equipos que lo piden (isla_oido)
     property string duda: ""
@@ -136,7 +138,7 @@ ShellRoot {
     }
     // Para el catálogo un beat sin letra es hip-hop, pero suena a otra cosa
     function afinar(): void {
-        if (instrumental && generoDe === cancion && estilo === "urbano") estilo = "lofi";
+        if (instrumental && generoDe === cancion && ["urbano", "rap"].includes(estilo)) estilo = "lofi";
         if (instrumental && fiesta.escucha) sigue = true;
     }
     Process { id: memoria; property bool delCatalogo; onExited: if (delCatalogo) estado.generoDe = "" } // se vuelve a leer

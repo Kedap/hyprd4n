@@ -36,14 +36,15 @@ deezer() { # ARTISTA=GÉNERO=CANCIÓN=AÑO...: un disco por cada una
 }
 
 hay 'Ana=Bandas sonoras' 'Ana=Hip-Hop/Rap' 'Ana & Luis=Hip-Hop/Rap' 'Otra=Rock' 'Otra=Rock' 'Otra=Rock'
-es del_artista "urbano>Hip-Hop/Rap>>todo|" "$(genero 'Tema (Official Video) [4K]' 'Ana - Topic')"
+es del_artista "rap>Hip-Hop/Rap>>todo|" "$(genero 'Tema (Official Video) [4K]' 'Ana - Topic')"
 es pregunta_limpio 1 "$(grep -c 'term=Tema Ana|' "$TMP/log")"
-es de_la_cache "urbano>Hip-Hop/Rap>>todo| 0" "$(genero 'Tema (Official Video) [4K]' 'Ana - Topic') $(grep -c . "$TMP/log")"
+es de_la_cache "rap>Hip-Hop/Rap>>todo| 0" "$(genero 'Tema (Official Video) [4K]' 'Ana - Topic') $(grep -c . "$TMP/log")"
 while IFS='|' read -r g e; do hay "Ana=$g"; es "$g" "$e>$g>>todo|" "$(genero Tema Ana)"; done <<'F'
 Metal|rock
 Electrónica|electronica
 Urbano latino|urbano
-R&B/Soul|urbano
+Latin Trap|urbano
+R&B/Soul|rnb
 Lo-Fi Hip-Hop|lofi
 Música mexicana|latina
 Salsa y tropical|latina
@@ -60,7 +61,7 @@ genero '' Ana >/dev/null; es sin_titulo "2 0" "$(cat "$TMP/rc") $(grep -c . "$TM
 
 # Manda la canción, no el artista; y con o sin acentos es la misma
 hay 'Ana=Rock' 'Ana=Rock' 'Ana=Hip-Hop/Rap=Téma (En vivo)'
-es de_la_cancion "urbano>Hip-Hop/Rap>>|" "$(genero Tema Ana)"
+es de_la_cancion "rap>Hip-Hop/Rap>>|" "$(genero Tema Ana)"
 hay 'Valentín Ñandú=Salsa y tropical'; es acentos "latina>Salsa y tropical>>todo|" "$(genero Tema 'Valentin Nandu')"
 hay 'Ana=Música mexicana'; deezer 'Ana=Reggaetón=Tema=2023' 'Ana=Rock=Otra=2023' 'Eva=Rock=Tema=2023'
 es de_deezer "urbano>Reggaetón>>|" "$(genero Tema Ana)"
@@ -74,7 +75,7 @@ deezer 'Ana=Música Mexicana=Tema=1998'; rm -rf "$TMP/cache"; es de_siempre "lat
 deezer 'Ana=Banda/Grupero=Tema=2023'; rm -rf "$TMP/cache"; es banda "latina>Música mexicana>>|" "$(genero Tema Ana)"
 
 # «Canta y Produce»: el catálogo solo tiene a uno de los dos
-hay 'Canta=Hip-Hop/Rap'; es colaboracion "urbano>Hip-Hop/Rap>>todo|" "$(genero Tema 'Canta y Produce')"
+hay 'Canta=Hip-Hop/Rap'; es colaboracion "rap>Hip-Hop/Rap>>todo|" "$(genero Tema 'Canta y Produce')"
 hay 'Otro=Rock'; genero Tema 'Canta y Produce' >/dev/null
 es prueba_con_el_primero 1 "$(grep -c 'term=Tema Canta|' "$TMP/log")"
 
@@ -95,6 +96,11 @@ hay 'Miku Ono=Pop=Tema'; es no_es_la_voz "pop>Pop>>|" "$(genero Tema 'Miku Ono')
 hay 'Shiina Ono=Anime=Tema' 'Shiina Ono=Rock'; es de_youtube "anime>Anime>>|" "$(genero '椎名(siina) - Theme / Tema' siinaono)"
 hay 'Ana=Rock=Tema' 'Ana=Pop=Ana' 'Ana=Pop=Ana'; es quien_canta_no_es_el_tema "rock>Rock>>|" "$(genero 'Ana - Tema' Ana)"
 hay 'Ana=Rock=Tema' 'Ana=Pop'; es entre_comillas_japonesas "rock>Rock>>|" "$(genero '【MV】Ana「Tema」Official Music Video' Ana)"
+
+# El mismo género con dos nombres, y los discos de rap que están en «Urbano latino»
+hay 'Ana=Pop=Tema' 'Ana=Pop=Tema' 'Ana=Hip-Hop/Rap=Tema'; deezer 'Ana=Rap/Hip Hop=Tema=2006' 'Ana=Rap/Hip Hop=Tema=2006'; es un_genero_con_dos_nombres "rap>Rap/Hip Hop>>|" "$(genero Tema Ana)"
+hay 'Ana=Urbano latino=Tema' 'Ana=Urbano latino=Tema'; deezer 'Ana=Rap/Hip Hop=Tema=2006'; es rap_en_urbano "rap>Rap/Hip Hop>>|" "$(genero Tema Ana)"
+deezer 'Ana=Rap/Hip Hop=Tema=2021' 'Ana=Rap/Hip Hop=Tema=2021' 'Ana=Rap/Hip Hop=Tema=2021' 'Ana=Reggaetón=Tema=2021'; rm -rf "$TMP/cache"; es regueton_de_verdad "urbano>Urbano latino>>|" "$(genero Tema Ana)"
 
 # Un nombre corto no es un pedazo de otro, y una banda sonora no es banda
 hay 'Los Anados=Salsa y tropical=Tema' 'Ana=J-pop=Tema' 'Anabel=Rock=Tema' 'Anabel=Rock=Tema'; es nombre_corto "pop>J-pop>>|" "$(genero Tema Ana)"

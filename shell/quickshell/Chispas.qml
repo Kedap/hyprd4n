@@ -11,9 +11,12 @@ Item {
     property bool puerros: false   // entre las flores de cerezo, el de Hatsune Miku
     property real viento: 0        // hacia la derecha; negativo, a la izquierda
     property real rapidez: 190
+    property real abre: 180        // cuánto se abren: 180 a todos lados; menos, un chorro hacia arriba
     property real vida: 1100
     property real peso: 170        // hacia abajo; negativo, suben
     function estallar(x: real, y: real, cuantas: int): void { salida.burst(cuantas, x, y); }
+    onPiezaChanged: sistema.reset() // al cambiar de estilo o de ánimo no quedan las de antes
+    onActivaChanged: if (!activa) sistema.reset()
     ParticleSystem { id: sistema; running: chispas.activa }
     ItemParticle {
         system: sistema; fade: true
@@ -65,7 +68,7 @@ Item {
         system: sistema; enabled: false
         maximumEmitted: 300
         lifeSpan: chispas.vida; lifeSpanVariation: 400
-        velocity: AngleDirection { angleVariation: 180; magnitude: chispas.rapidez; magnitudeVariation: chispas.rapidez * 0.7 }
+        velocity: AngleDirection { angle: 270; angleVariation: chispas.abre; magnitude: chispas.rapidez; magnitudeVariation: chispas.rapidez * 0.7 }
         acceleration: PointDirection { x: chispas.viento; y: chispas.peso }
     }
 }

@@ -490,8 +490,10 @@ que cierras el panel, pausas o pasa otra canción (un clic en la carátula la en
 También en el estribillo: las líneas que vuelven (`shell/bin/estribillo.py`) o, si la letra no lo dice,
 cuando la canción recupera la fuerza. Mientras dura, la letra crece, la tarjeta late con los graves y
 dibuja las frecuencias. Cada género baila a su manera y da su forma a la carátula y los botones: picos
-en el rock, engranaje en la electrónica, letra palabra por palabra en lo urbano (y, si es
-reguetón, todo se mece al tempo del dembow), flor en lo latino, un vinilo que gira en el lo-fi, luz
+en el rock, engranaje en la electrónica, letra palabra por palabra en lo urbano (en el
+reguetón salta y todo se mece al tempo del dembow; en el rap, sobrio, el color del disco es
+para las palabras que riman), letra que se pinta
+despacio en el R&B, flor en lo latino, un vinilo que gira en el lo-fi, luz
 de vela y pétalos en el bolero; en los openings de anime y Vocaloid, flores de cerezo, la letra que se
 pinta como en un karaoke y, al entrar el estribillo, franjas y líneas de velocidad; en los corridos tumbados,
 seis cuerdas que siguen el contorno de la letra, con una púa que avanza con el verso (calculado:
@@ -499,8 +501,11 @@ la letra solo trae cuándo empieza cada uno). Las guitarras pulsan esas cuerdas,
 las tres gruesas de abajo, y cuando entran todos a la vez se rasguean;
 mientras la banda entera toca por encima de lo normal, tiemblan sin parar, y una guitarra
 eléctrica entra como una línea encendida que sigue la melodía. Un clic en el género (o en «¿Qué estilo
-es?») deja elegir otro, y un ánimo: melancólica, romántica o eufórica. Se recuerda para esa canción en
-`~/.config/hypr-shell/bailes`.
+es?») deja elegir otro, y un ánimo, que matiza el estilo sin quitarle lo suyo: triste (todo más lento, luz
+fría y lluvia), romántica (luz rosa y corazones) o eufórica (más fuerte, con un destello y chorros de
+chispas en cada golpe). Se recuerda para esa canción en `~/.config/hypr-shell/bailes`. Si la letra parece
+triste (`shell/quickshell/pena.js`), sale «¿Triste?» para ponerlo de un clic: no se aplica solo, porque
+se equivoca.
 En lo urbano y la electrónica, cuando el bajo calla la tarjeta queda a media luz, y estalla cuando vuelve.
 Si no hay letra, la fiesta empieza sola y las frecuencias ocupan su lugar; un hip-hop sin letra se trata
 como lo-fi.

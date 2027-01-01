@@ -6,7 +6,7 @@
 #      genero.sh --oido ESTILO TÍTULO ARTISTA          (lo que dijo oido.py, en vez del catálogo)
 # Imprime "estilo<TAB>género<TAB>ánimo<TAB>duda"; sin género si el estilo es elegido. La duda es lo que
 # oido.py puede aclarar: "tumbado", o "todo" si solo se conoce al artista. Estilos: rock, electronica,
-# urbano, lofi, latina, tumbado, bolero, anime, calma, pop. Ánimos: melancolia, romantica, euforia.
+# urbano, rap, rnb, lofi, latina, tumbado, bolero, anime, calma, pop. Ánimos: melancolia, romantica, euforia.
 # Falla solo si no pudo preguntar. El catálogo queda en ~/.cache/hypr-shell/generos y lo elegido, en
 # ~/.config/hypr-shell/bailes.
 set -euo pipefail
@@ -71,7 +71,9 @@ COMUN='
     elif test("balad|bolero"; "i") then "bolero"
     elif test("rock|metal|punk|alternativ|grunge|indie"; "i") then "rock"
     elif test("electr|dance|house|techno|trance|dubstep|disco"; "i") then "electronica"
-    elif test("hip.?hop|rap|urban|reg+ae?t|trap|r&b|funk"; "i") then "urbano"
+    elif test("hip.?hop|\\brap"; "i") then "rap"
+    elif test("urban|reg+ae?t|trap|funk"; "i") then "urbano"
+    elif test("r&b"; "i") then "rnb"
     elif test("mexican|salsa|cumbia|bachata|merengue|tropical|banda|norte|ranchera|mariachi|regional"; "i") then "latina"
     elif test("jazz|cl[aá]sic|classical|ambient|blues|folk|cantautor|singer|new age|soul|instrumental|ac[uú]stic|country|reggae"; "i") then "calma"
     elif test("pop"; "i") then "pop"
@@ -99,7 +101,14 @@ buscar() { # ARTISTA: deja $tmp/listo; termina si no pudo preguntar
     | ([$suyas[] | select(.misma)] + [$d[] | .release_date as $f | .genres.data[]? | {genero: .name, fecha: $f}]) as $esta
     | ([$esta[].fecha // empty | .[:4] | select(. > "1900")] | min) as $ano
     | ([$esta, $suyas] | map(map(. + {estilo: (.genero // "" | estilo)})) | map(select(length > 0)) | .[0] // []) as $votos
-    | ($votos | group_by(.genero) | max_by(length) // [] | .[0]) as $gana
+    # «Hip-Hop/Rap» y «Rap/Hip Hop» son lo mismo: se cuentan por estilo, y dentro gana el nombre que más sale
+    | def nombre: group_by(.genero) | max_by(length) // [] | .[0];
+      ($votos | group_by(.estilo) | max_by(length) // [] | nombre) as $gana
+    # El rap y el reguetón andan revueltos: si alguno dice reguetón, lo es; si no, basta con que uno diga rap
+    | (if ["urbano", "rap"] | index($gana.estilo // "") | not then null
+       elif any($votos[]; .genero | test("reg+aet"; "i")) then [$votos[] | select(.estilo == "urbano")] | nombre
+       elif any($votos[]; .genero | test("^latino$|pop latin"; "i")) then null
+       else [$votos[] | select(.estilo == "rap")] | nombre end // $gana) as $gana
     # Ningún catálogo nombra los corridos tumbados: son la música mexicana a secas desde 2019
     | if $voz then "anime\tVocaloid\t"
       elif $gana == null then empty

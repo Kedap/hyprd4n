@@ -23,7 +23,7 @@ def p(**v):
     return {"tumbado": 0, "banda": 0, "norteno": 0, "urbano": 0, "rap": 0, "rock": 0, **v}
 
 
-es("suma los géneros de un mismo estilo", oido.decidir(p(urbano=0.4, rap=0.3, rock=0.3), "") == "urbano")
+es("suma los géneros de un mismo estilo", oido.decidir(p(banda=0.4, norteno=0.3, rock=0.3), "") == "latina")
 es("calla si no está claro", oido.decidir(p(urbano=0.3, rock=0.5, tumbado=0.2), "") is None)
 es("entre lo mexicano, tumbado", oido.decidir(p(rock=0.7, tumbado=0.2, banda=0.1), "tumbado") == "tumbado")
 es("entre lo mexicano, de siempre", oido.decidir(p(rock=0.5, tumbado=0.1, banda=0.4), "tumbado") == "latina")
@@ -48,5 +48,5 @@ es("en silencio no dice nada", (s := oir(bytes(oido.TASA * 2 * 16))).returncode 
 ondas = array.array("h", [int(v * 20000) for v in tono * 4]).tobytes()
 s = oir(ondas)
 es("dice un estilo conocido, o nada", s.returncode == 0 and s.stdout.decode().strip() in
-   {"", "tumbado", "latina", "urbano", "bolero", "rock", "electronica", "pop", "lofi", "calma"}, s)
+   {"", "tumbado", "latina", "urbano", "rap", "bolero", "rock", "electronica", "pop", "lofi", "calma"}, s)
 sys.exit(fallos > 0)

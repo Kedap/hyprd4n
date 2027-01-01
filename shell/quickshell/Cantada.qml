@@ -1,5 +1,5 @@
-// El verso que suena, palabra por palabra: la que toca salta sobre su etiqueta, y lo que va entre paréntesis,
-// que es lo que gritan detrás, va en otro color.
+// El verso que suena, palabra por palabra: la que toca salta sobre su etiqueta (o solo se ilumina), y lo
+// que va entre paréntesis, que es lo que gritan detrás, va en otro color.
 import QtQuick
 
 Item {
@@ -8,6 +8,9 @@ Item {
     property int cantadas: 0       // cuántas letras van
     property font letra
     property real margen: 0
+    property bool salta: true
+    property bool sobria: false    // solo se ilumina, y el color es para las rimas
+    property var rimas: []         // qué palabras riman, por su posición
     property int paso: 170         // lo que tarda en saltar: menos si canta rápido
     property real empuje: 0        // el bajo, que también la mueve
     property color color
@@ -39,21 +42,21 @@ Item {
             readonly property bool ahora: ya && cantada.cantadas <= modelData.hasta + 1
             x: sitio.x; y: sitio.y; width: voz.implicitWidth; height: sitio.height
             z: ahora ? 1 : 0
-            scale: ahora ? 1.05 : 1
-            rotation: ahora ? (index % 2 ? 2.5 : -2.5) : 0
-            transform: Scale { origin { x: palabra.width / 2; y: palabra.height / 2 } xScale: 1 + (palabra.ahora ? 0.12 * cantada.empuje : 0); yScale: xScale }
+            scale: ahora && cantada.salta ? 1.05 : 1
+            rotation: ahora && cantada.salta ? (index % 2 ? 2.5 : -2.5) : 0
+            transform: Scale { origin { x: palabra.width / 2; y: palabra.height / 2 } xScale: 1 + (palabra.ahora && cantada.salta ? 0.12 * cantada.empuje : 0); yScale: xScale }
             Behavior on scale { NumberAnimation { duration: cantada.paso; easing.type: Easing.OutBack; easing.overshoot: 5 } }
             Behavior on rotation { NumberAnimation { duration: cantada.paso; easing.type: Easing.OutBack } }
             Rectangle {
                 anchors { fill: parent; leftMargin: -4; rightMargin: -4 }
                 radius: 9; color: palabra.modelData.coro ? cantada.otro : cantada.color
-                visible: palabra.ahora
+                visible: palabra.ahora && cantada.salta
             }
             Text {
                 id: voz
                 text: palabra.modelData.texto; textFormat: Text.PlainText; font: cantada.letra
-                color: palabra.ahora ? cantada.oscuro : !palabra.ya ? "white" : palabra.modelData.coro ? cantada.otro : cantada.color
-                opacity: palabra.ya ? 1 : 0.6
+                color: palabra.ahora && cantada.salta ? cantada.oscuro : !palabra.ya ? "white" : (cantada.sobria ? cantada.rimas.includes(palabra.index) : palabra.modelData.coro) ? cantada.otro : cantada.color
+                opacity: palabra.ya ? (palabra.modelData.coro && cantada.sobria ? 0.6 : 1) : cantada.sobria ? 0.35 : 0.6
             }
         }
     }

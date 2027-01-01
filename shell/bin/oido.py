@@ -19,7 +19,7 @@ import sys
 
 TASA, VENTANA, SALTO, TROZO, MELES = 22050, 1024, 512, 15, 40
 ESTILOS = {"tumbado": "tumbado", "banda": "latina", "norteno": "latina", "ranchera": "latina", "cumbia": "latina",
-           "urbano": "urbano", "rap": "urbano"}  # los demás se llaman igual
+           "urbano": "urbano", "rap": "rap"}  # los demás se llaman igual
 HANN = [0.5 - 0.5 * math.cos(2 * math.pi * i / (VENTANA - 1)) for i in range(VENTANA)]
 GIROS = [cmath.exp(-2j * math.pi * k / VENTANA) for k in range(VENTANA // 2)]
 

@@ -20,13 +20,15 @@ Item {
 
     // Cómo baila cada estilo y cada ánimo (los de bin/genero.sh): cuánto late y gira la carátula, cuánto
     // tiembla la tarjeta, cuánto crece el verso; las chispas: cuántas, qué son, a qué velocidad y hacia
-    // dónde caen; y la forma de la carátula y los botones. El ánimo cambia lo que toca del estilo
+    // dónde caen; y la forma de la carátula y los botones.
     property string estilo: ""
     property string animo: ""
     readonly property var estilos: ({
         rock:        { nombre: "Rock", icono: "󰋄", late: 0.10, gira: 3, tiembla: 5, chispas: 22, rapidez: 300, peso: 380, forma: "picos", crestas: 16, onda: 9 },
         electronica: { nombre: "Electrónica", icono: "󰥛", late: 0.14, gira: 14, anillo: 0.60, barra: 1.1, cae: 0.12, rapidez: 260, peso: 0, arcoiris: true, forma: "engranaje", crestas: 12, onda: 7, caida: true },
-        urbano:      { nombre: "Urbano", icono: "󰍬", late: 0.20, gira: 4, tiembla: 2, verso: 0.12, anillo: 0.50, barra: 1.1, cae: 0.07, chispas: 10, peso: 300, crestas: 7, onda: 9, hondo: 0.6, palabras: true, caida: true },
+        urbano:      { nombre: "Urbano", icono: "󱗻", late: 0.20, gira: 4, tiembla: 2, verso: 0.12, anillo: 0.50, barra: 1.1, cae: 0.07, chispas: 10, peso: 300, crestas: 7, onda: 9, hondo: 0.6, palabras: true, caida: true },
+        rap:         { nombre: "Rap", icono: "󰍬", late: 0.05, gira: 0, verso: 0.03, anillo: 0, barra: 0.9, cae: 0.08, chispas: 0, radio: 0.04, onda: 0, tinte: "#dcdcdc", cuanto: 0.8, hondo: 0.7, palabras: true, salta: false, rimas: true, caida: true },
+        rnb:         { nombre: "R&B", icono: "󰖔", late: 0.06, gira: 2, verso: 0.04, anillo: 0.22, barra: 0.75, cae: 0.035, chispas: 3, rapidez: 30, peso: -26, vida: 2600, crestas: 7, onda: 6, mece: 3, hondo: 0.25, karaoke: true },
         lofi:        { nombre: "Lo-fi", icono: "󰋋", late: 0.04, gira: 0, verso: 0.04, anillo: 0.18, barra: 0.8, cae: 0.035, chispas: 2, rapidez: 35, peso: -40, vida: 2200, pieza: "nota", tinte: "#e8c39e", cuanto: 0.3, radio: 0.5, onda: 0, vinilo: true },
         latina:      { nombre: "Latina", icono: "󰉊", gira: 10, barra: 0.9, rapidez: 90, peso: 130, vida: 2200, pieza: "confeti", forma: "petalos", crestas: 8, onda: 14 },
         tumbado:     { nombre: "Tumbado", icono: "󰝱", late: 0.10, gira: 0, verso: 0.07, anillo: 0.3, cae: 0.06, chispas: 2, rapidez: 16, peso: -14, vida: 4500, pieza: "humo", radio: 0.17, onda: 0, eco: true, cuerdas: true, hondo: 1 },
@@ -35,18 +37,41 @@ Item {
         calma:       { nombre: "Tranquila", icono: "󰙽", late: 0.05, gira: 2, verso: 0.04, anillo: 0.22, barra: 0.7, cae: 0.03, chispas: 5, rapidez: 45, peso: -45, vida: 2200, radio: 0.5, crestas: 12, onda: 0 },
         pop:         { nombre: "Pop", icono: "󰓎" }
     })
+    // El ánimo no tapa al estilo, lo matiza: por cuánto multiplica cada cosa, hasta dónde, lo que cambia del
+    // todo, un velo de color, su luz (desde arriba, desde abajo y la que se enciende con el golpe) y lo que pone en el aire: cada cuántos ms cae o sube, o con cada golpe
     readonly property var animos: ({
-        melancolia: { nombre: "Melancólica", icono: "󰖗", late: 0.04, gira: 1, tiembla: 0, verso: 0.03, anillo: 0.25, barra: 0.6, cae: 0.025, chispas: 9, rapidez: 12, peso: 260, vida: 1100, pieza: "lluvia", arcoiris: false, tinte: "#8fb0e8", cuanto: 0.8 },
-        romantica:  { nombre: "Romántica", icono: "󰋑", late: 0.09, gira: 3, tiembla: 0, verso: 0.06, cae: 0.05, chispas: 7, rapidez: 55, peso: -70, vida: 2200, pieza: "corazon", arcoiris: false, tinte: "#ff8fb3", cuanto: 0.5 },
-        euforia:    { nombre: "Eufórica", icono: "󰈸", late: 0.20, gira: 12, tiembla: 4, verso: 0.14, anillo: 0.65, barra: 1.25, chispas: 30, rapidez: 320, peso: 200, vida: 1100, pieza: "", arcoiris: true }
+        melancolia: { nombre: "Triste", icono: "󰖗", velo: "#7fa6ea", cuanto: 0.64, luz: [0.34, 0, 0],
+            por: { late: 0.5, gira: 0.3, tiembla: 0, verso: 0.5, anillo: 0.5, barra: 0.7, cae: 0.45, chispas: 0.35, rapidez: 0.7, hondo: 0.6, cadera: 0.5 },
+            entre: { mece: [2, 9] }, pon: { salta: false, impetu: false, arcoiris: false },
+            aire: { pieza: "lluvia", cada: 45, rapidez: 8, peso: 300, vida: 1500 } },
+        romantica: { nombre: "Romántica", icono: "󰋑", velo: "#ff8fb3", cuanto: 0.42, luz: [0, 0.30, 0.10],
+            por: { late: 0.8, gira: 0.5, tiembla: 0, verso: 0.7, anillo: 0.8, barra: 0.85, cae: 0.6, chispas: 0.35, hondo: 0.8, cadera: 0.75 },
+            entre: { mece: [2, 9] }, pon: { impetu: false, arcoiris: false },
+            aire: { pieza: "corazon", cada: 380, rapidez: 16, peso: -38, vida: 3600 } },
+        euforia: { nombre: "Eufórica", icono: "󰈸", luz: [0, 0.10, 0.50],
+            por: { late: 1.5, gira: 1.5, verso: 1.3, anillo: 1.4, barra: 1.25, cae: 1.2, chispas: 1.6, rapidez: 1.3, hondo: 1.25, cadera: 1.15, cuanto: 0.3 },
+            entre: { late: [0.08, 0.26], tiembla: [3, 6], verso: [0.05, 0.11], anillo: [0, 0.7] }, pon: { arcoiris: true },
+            aire: { pieza: "", cada: 0, rapidez: 330, peso: 420, vida: 1000 } }
     })
-    readonly property var baile: Object.assign({
+    function matizar(b: var, a: var): var {
+        if (!a) return b;
+        for (const k in a.por) b[k] *= a.por[k];
+        for (const k in a.entre) b[k] = Math.max(a.entre[k][0], Math.min(a.entre[k][1], b[k]));
+        return Object.assign(b, a.pon);
+    }
+    readonly property var baile: matizar(Object.assign({
         late: 0.13, gira: 7, tiembla: 0, verso: 0.10, anillo: 0.40, barra: 1.0, cae: 0.09, chispas: 14, rapidez: 190, peso: 170,
         pieza: "", arcoiris: false, forma: "", radio: 0.36, crestas: 12, onda: 5, tinte: "", cuanto: 0, vida: 1100, vinilo: false, mece: 0, vela: false, eco: false, cuerdas: false, hondo: 0,
-        viento: 0, ladea: 0, impetu: false, karaoke: false, palabras: false, caida: false
-    }, estilos[estilo], animos[animo])
+        viento: 0, ladea: 0, impetu: false, karaoke: false, palabras: false, salta: true, rimas: false, caida: false, cadera: 1
+    }, estilos[estilo]), animos[animo])
 
-    readonly property var colores: delDisco.map(c => baile.tinte ? Qt.tint(c, Qt.alpha(baile.tinte, baile.cuanto)) : c)
+    readonly property var aire: animos[animo]?.aire ?? null
+    readonly property var luz: animos[animo]?.luz ?? [0, 0, 0]
+    readonly property color velo: animos[animo]?.velo ?? color
+    readonly property var colores: {
+        const a = animos[animo], con = (c, tinte, cuanto) => tinte ? Qt.tint(c, Qt.alpha(tinte, cuanto)) : c;
+        return delDisco.map(c => con(con(c, baile.tinte, baile.cuanto), a?.velo, a?.cuanto));
+    }
     readonly property var delDisco: {
         const vivos = [...pintor.colors].filter(c => c.hslSaturation > 0.2 && c.hslLightness > 0.12 && c.hslLightness < 0.95)
             .sort((a, b) => b.hslSaturation * (1 - Math.abs(2 * b.hslLightness - 1)) - a.hslSaturation * (1 - Math.abs(2 * a.hslLightness - 1)));
