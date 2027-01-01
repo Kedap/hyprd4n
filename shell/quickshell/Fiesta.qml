@@ -25,8 +25,8 @@ Item {
     property string animo: ""
     readonly property var estilos: ({
         rock:        { nombre: "Rock", icono: "󰋄", late: 0.10, gira: 3, tiembla: 5, chispas: 22, rapidez: 300, peso: 380, forma: "picos", crestas: 16, onda: 9 },
-        electronica: { nombre: "Electrónica", icono: "󰥛", late: 0.14, gira: 14, anillo: 0.60, barra: 1.1, cae: 0.12, rapidez: 260, peso: 0, arcoiris: true, forma: "engranaje", crestas: 12, onda: 7 },
-        urbano:      { nombre: "Urbano", icono: "󰍬", late: 0.20, gira: 4, tiembla: 2, verso: 0.12, anillo: 0.50, barra: 1.1, cae: 0.07, chispas: 10, peso: 300, crestas: 7, onda: 9, hondo: 0.6, palabras: true },
+        electronica: { nombre: "Electrónica", icono: "󰥛", late: 0.14, gira: 14, anillo: 0.60, barra: 1.1, cae: 0.12, rapidez: 260, peso: 0, arcoiris: true, forma: "engranaje", crestas: 12, onda: 7, caida: true },
+        urbano:      { nombre: "Urbano", icono: "󰍬", late: 0.20, gira: 4, tiembla: 2, verso: 0.12, anillo: 0.50, barra: 1.1, cae: 0.07, chispas: 10, peso: 300, crestas: 7, onda: 9, hondo: 0.6, palabras: true, caida: true },
         lofi:        { nombre: "Lo-fi", icono: "󰋋", late: 0.04, gira: 0, verso: 0.04, anillo: 0.18, barra: 0.8, cae: 0.035, chispas: 2, rapidez: 35, peso: -40, vida: 2200, pieza: "nota", tinte: "#e8c39e", cuanto: 0.3, radio: 0.5, onda: 0, vinilo: true },
         latina:      { nombre: "Latina", icono: "󰉊", gira: 10, barra: 0.9, rapidez: 90, peso: 130, vida: 2200, pieza: "confeti", forma: "petalos", crestas: 8, onda: 14 },
         tumbado:     { nombre: "Tumbado", icono: "󰝱", late: 0.10, gira: 0, verso: 0.07, anillo: 0.3, cae: 0.06, chispas: 2, rapidez: 16, peso: -14, vida: 4500, pieza: "humo", radio: 0.17, onda: 0, eco: true, cuerdas: true, hondo: 1 },
@@ -43,7 +43,7 @@ Item {
     readonly property var baile: Object.assign({
         late: 0.13, gira: 7, tiembla: 0, verso: 0.10, anillo: 0.40, barra: 1.0, cae: 0.09, chispas: 14, rapidez: 190, peso: 170,
         pieza: "", arcoiris: false, forma: "", radio: 0.36, crestas: 12, onda: 5, tinte: "", cuanto: 0, vida: 1100, vinilo: false, mece: 0, vela: false, eco: false, cuerdas: false, hondo: 0,
-        viento: 0, ladea: 0, impetu: false, karaoke: false, palabras: false
+        viento: 0, ladea: 0, impetu: false, karaoke: false, palabras: false, caida: false
     }, estilos[estilo], animos[animo])
 
     readonly property var colores: delDisco.map(c => baile.tinte ? Qt.tint(c, Qt.alpha(baile.tinte, baile.cuanto)) : c)
@@ -62,6 +62,18 @@ Item {
     Behavior on color { ColorAnimation { duration: 160 } }
     ColorQuantizer { id: pintor; source: fiesta.caratula; depth: 4; rescaleSize: 64 }
 
+    property real compas: 0.6      // segundos entre golpes
+    property real ultimo: 0        // cuándo fue el último golpe o jalón, en ms
+    property bool quieta: false    // el bajo calló; cuando vuelva, cae todo junto
+    function atender(golpe: bool, bajo: bool): void {
+        const ahora = Date.now(), va = (ahora - ultimo) / 1000;
+        if (golpe || bajo) {
+            if (golpe && va > 0.3 && va < 1.3) compas += (va - compas) * 0.2;
+            if (quieta) { quieta = false; estallar(); }
+            ultimo = ahora;
+        } else if (va > 12) { quieta = false; ultimo = 0; } // ya no es una pausa
+        else if (baile.caida && ultimo && va > Math.max(1.3, 2.4 * compas)) quieta = true;
+    }
     property real bajo: 0          // el último jalón del bajo, apagándose
     signal jalon(fuerza: real, tono: real)
     signal punteo(fuerza: real, tono: real) // las guitarras
@@ -77,7 +89,7 @@ Item {
     function golpear(fuerte: real): void { pulso = fuerte; golpes++; baja.restart(); }
     function estallar(): void { if (activa) { golpear(1); empieza(); } }
     onActivaChanged: if (activa) Qt.callLater(estallar); else { baja.stop(); pulso = 0; }
-    onEscuchaChanged: if (!escucha) { subidon = false; muro = filo = 0; fuerza = 0.6; barras = new Array(24).fill(0); }
+    onEscuchaChanged: if (!escucha) { quieta = subidon = false; ultimo = 0; muro = filo = 0; fuerza = 0.6; barras = new Array(24).fill(0); }
     NumberAnimation { id: baja; target: fiesta; property: "pulso"; to: 0; duration: 320; easing.type: Easing.OutQuad }
 
     Process {
@@ -90,6 +102,7 @@ Item {
                 fiesta.subidon = subidon === 1;
                 fiesta.fuerza = fuerza;
                 if (!fiesta.activa) return;
+                fiesta.atender(golpe === 1, bajo > 0);
                 fiesta.muro = lleno;
                 fiesta.filo = filo;
                 if (filo) fiesta.canta(nota);

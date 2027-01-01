@@ -8,6 +8,8 @@ Item {
     property int cantadas: 0       // cuántas letras van
     property font letra
     property real margen: 0
+    property int paso: 170         // lo que tarda en saltar: menos si canta rápido
+    property real empuje: 0        // el bajo, que también la mueve
     property color color
     property color otro
     property color oscuro
@@ -39,8 +41,9 @@ Item {
             z: ahora ? 1 : 0
             scale: ahora ? 1.05 : 1
             rotation: ahora ? (index % 2 ? 2.5 : -2.5) : 0
-            Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack; easing.overshoot: 5 } }
-            Behavior on rotation { NumberAnimation { duration: 170; easing.type: Easing.OutBack } }
+            transform: Scale { origin { x: palabra.width / 2; y: palabra.height / 2 } xScale: 1 + (palabra.ahora ? 0.12 * cantada.empuje : 0); yScale: xScale }
+            Behavior on scale { NumberAnimation { duration: cantada.paso; easing.type: Easing.OutBack; easing.overshoot: 5 } }
+            Behavior on rotation { NumberAnimation { duration: cantada.paso; easing.type: Easing.OutBack } }
             Rectangle {
                 anchors { fill: parent; leftMargin: -4; rightMargin: -4 }
                 radius: 9; color: palabra.modelData.coro ? cantada.otro : cantada.color

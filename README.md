@@ -491,7 +491,7 @@ También en el estribillo: las líneas que vuelven (`shell/bin/estribillo.py`) o
 cuando la canción recupera la fuerza. Mientras dura, la letra crece, la tarjeta late con los graves y
 dibuja las frecuencias. Cada género baila a su manera y da su forma a la carátula y los botones: picos
 en el rock, engranaje en la electrónica, letra palabra por palabra en lo urbano (y, si es
-reguetón, todo se mece con el dembow), flor en lo latino, un vinilo que gira en el lo-fi, luz
+reguetón, todo se mece al tempo del dembow), flor en lo latino, un vinilo que gira en el lo-fi, luz
 de vela y pétalos en el bolero; en los openings de anime y Vocaloid, flores de cerezo, la letra que se
 pinta como en un karaoke y, al entrar el estribillo, franjas y líneas de velocidad; en los corridos tumbados,
 seis cuerdas que siguen el contorno de la letra, con una púa que avanza con el verso (calculado:
@@ -501,6 +501,7 @@ mientras la banda entera toca por encima de lo normal, tiemblan sin parar, y una
 eléctrica entra como una línea encendida que sigue la melodía. Un clic en el género (o en «¿Qué estilo
 es?») deja elegir otro, y un ánimo: melancólica, romántica o eufórica. Se recuerda para esa canción en
 `~/.config/hypr-shell/bailes`.
+En lo urbano y la electrónica, cuando el bajo calla la tarjeta queda a media luz, y estalla cuando vuelve.
 Si no hay letra, la fiesta empieza sola y las frecuencias ocupan su lugar; un hip-hop sin letra se trata
 como lo-fi.
 `shell/bin/ritmo.py` mide lo que suena por la salida, no el micrófono, solo con el panel abierto y la

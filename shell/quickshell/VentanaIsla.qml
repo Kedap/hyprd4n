@@ -28,7 +28,7 @@ PanelWindow {
     // El reguetón se perrea; el rap y el R&B, que también son urbanos, no
     readonly property bool perreo: fiesta && raiz.estilo === "urbano" && !/hip|rap|r&b|soul|funk/i.test(raiz.genero)
     property real cadera: perreo ? (raiz.fiesta.golpes % 2 ? 1 : -1) : 0 // de lado a lado; a medio camino, abajo
-    Behavior on cadera { NumberAnimation { duration: 330; easing.type: Easing.InOutSine } }
+    Behavior on cadera { NumberAnimation { duration: Math.max(330, Math.min(900, 950 * ventana.raiz.fiesta.compas)); easing.type: Easing.InOutSine } } // al paso de la canción
     readonly property real agacha: perreo ? 1 - cadera * cadera : 0
     readonly property real hondo: fiesta ? raiz.fiesta.bajo * baile.hondo : 0 // el jalón del bajo
     readonly property bool conAviso: modo === "aviso" || aparte
@@ -568,7 +568,7 @@ PanelWindow {
                 anchors.fill: parent
                 layer.enabled: visible
                 layer.effect: MultiEffect { maskEnabled: true; maskSource: moldeFiesta; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
-                opacity: ventana.fiesta ? 1 : 0
+                opacity: !ventana.fiesta ? 0 : ventana.raiz.fiesta.quieta ? 0.25 : 1 // sin bajo, a media luz
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 300 } }
                 Cuerdas {
@@ -607,6 +607,12 @@ PanelWindow {
                         const sigue = ventana.raiz.letra[versos.suena + 1]?.t ?? cantado.t + 5;
                         const v = (ventana.raiz.segundo + 0.25 - cantado.t) / Math.min((sigue - cantado.t) * 0.92, 0.5 + cantado.texto.length * porLetra);
                         return v > 1.15 ? -1 : Math.max(0, Math.min(1, v));
+                    }
+                    // Sin voz, tres golpes antes de entrar: 1, 2 y 3
+                    readonly property int cuenta: {
+                        const sigue = ventana.raiz.letra[versos.suena + 1]?.t;
+                        if (!cantado || cantado.texto || sigue === undefined) return 0;
+                        return Math.max(0, 3 - Math.floor((sigue - ventana.raiz.segundo) / ventana.raiz.fiesta.compas));
                     }
                     readonly property int lineas: verso?.lineCount ?? 1
                     pua: lleva < 0 ? -1 : lleva >= 1 ? 1 : lleva * lineas % 1
@@ -937,12 +943,13 @@ PanelWindow {
                         readonly property int cantadas: karaoke && cuerdas.lleva >= 0 ? Math.ceil(cuerdas.lleva * modelData.texto.length) : 9999
                         function limpio(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
                         text: karaoke && modelData.texto ? limpio(modelData.texto.slice(0, cantadas)) + `<font color="#ffffff">${limpio(modelData.texto.slice(cantadas))}</font>` : modelData.texto || "•  •  •" // un trozo sin voz
-                        readonly property bool sueltas: ahora && ventana.fiesta && ventana.baile.palabras && versos.sincronizada && !!modelData.texto
+                        readonly property bool sueltas: ahora && ventana.fiesta && ventana.baile.palabras && versos.sincronizada
                         Loader { // palabra por palabra
                             active: verso.sueltas; anchors.fill: parent
                             sourceComponent: Cantada {
-                                texto: verso.modelData.texto; letra: verso.font; margen: verso.leftPadding
-                                cantadas: cuerdas.lleva >= 0 ? Math.ceil(cuerdas.lleva * texto.length) : 9999
+                                texto: verso.modelData.texto || "•  •  •"; letra: verso.font; margen: verso.leftPadding
+                                paso: Math.max(90, Math.min(170, 3000 * cuerdas.porLetra)); empuje: ventana.raiz.fiesta.bajo
+                                cantadas: !verso.modelData.texto ? Math.max(0, 3 * cuerdas.cuenta - 2) : cuerdas.lleva >= 0 ? Math.ceil(cuerdas.lleva * texto.length) : 9999
                                 color: ventana.tono; otro: ventana.raiz.fiesta.colores[1] ?? color; oscuro: ventana.fondo
                             }
                         }
