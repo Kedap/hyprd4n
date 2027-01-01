@@ -495,8 +495,8 @@ tampoco está: sí en el lab, no en la lite.
 
 Las bolitas que se come Pac-Man son el tiempo que le queda al aviso; con el puntero encima se
 detiene. Los avisos de los agentes van en lila y un clic lleva a su terminal; el rojo queda
-para lo grave. Las críticas esperan un clic. Memoria con un monitor (Pss): 143 MB con la isla y
-33 MB con mako, contando barra y fondo.
+para lo grave. Las críticas esperan un clic, pero dejan pasar a las demás y luego vuelven.
+Memoria con un monitor (Pss): 143 MB con la isla y 33 MB con mako, contando barra y fondo.
 
 ### WhatsApp con privacidad
 

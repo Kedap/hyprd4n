@@ -330,12 +330,11 @@ PanelWindow {
             property string texto: ""
             property string imagen: ""
             property bool agente: false
-            readonly property bool espera: n?.urgency === 2 ||
-                (Quickshell.env("HYPR_ISLA_AVISOS_FIJOS") === "1" &&
-                 ["Claude", "Codex", "pi"].includes(n?.appName))
+            readonly property bool espera: ventana.raiz.espera(n)
             function leer() {
                 if (!nueva) return;
-                n = nueva; titulo = n.summary; imagen = ventana.raiz.icono(n); agente = ventana.agente;
+                n = nueva; titulo = n.summary; imagen = ventana.raiz.icono(n);
+                agente = n.actions.length === 1 && n.actions[0].identifier === "go"; // ventana.agente aún puede ser el del anterior
                 texto = n.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
                 if (ventana.aqui) { plazo.interval = duracion; plazo.restart(); }
                 cruce.restart();

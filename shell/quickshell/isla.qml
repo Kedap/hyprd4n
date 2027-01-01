@@ -13,8 +13,9 @@ import Quickshell.Services.Pipewire
 ShellRoot {
     id: estado
 
-    property var cola: []          // notificaciones por mostrar; la primera está en pantalla
-    readonly property var aviso: cola[0] ?? null
+    property var cola: []          // notificaciones por mostrar
+    // Las que esperan un clic ceden el paso a las que caducan, y luego vuelven
+    readonly property var aviso: cola.find(n => !espera(n)) ?? cola[0] ?? null
     property var historial: []     // copias: la original se cierra al salir de pantalla
     property int recibidas: 0      // en toda la sesión; el bloqueo cuenta las nuevas
     property bool silencio: false
@@ -272,6 +273,10 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: { estado.vuelta++; estado.fantasmas = estado.leerJson(text, []); } }
     }
 
+    function espera(n): bool {
+        return n?.urgency === NotificationUrgency.Critical ||
+            (Quickshell.env("HYPR_ISLA_AVISOS_FIJOS") === "1" && ["Claude", "Codex", "pi"].includes(n?.appName));
+    }
     function quitar(n): void { cola = cola.filter(x => x !== n); }
     function icono(n): string {
         const i = n.image || n.appIcon;
