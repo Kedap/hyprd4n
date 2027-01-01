@@ -34,6 +34,7 @@ local function test_tecla()
     assert(atajos.tecla("lanzador") == "SUPER + H")
     assert(atajos.tecla("whatsapp") == "SUPER + G")
     assert(atajos.tecla("agenda") == "SUPER + A")
+    assert(atajos.tecla("tarea") == "SUPER + SHIFT + T")
     -- caelestia usa estas tres de fábrica
     assert(atajos.tecla("bloquear") == "SUPER + L")
     assert(vars_caelestia().kbLock == nil)
@@ -75,6 +76,7 @@ local function test_atajos_siguen_a_cada_teclado()
     dofile(raiz .. "/caelestia/hypr-user.lua")
     _G.hl = nil
     assert(teclas["SUPER + G"], "caelestia no abre los chats de WhatsApp")
+    assert(teclas["SUPER + SHIFT + T"], "caelestia no abre el cuadro de tareas")
     assert(excepciones > 0, "esperaba teclados con distribución propia")
     assert(input.resolve_binds_by_sym == true, "falta input.resolve_binds_by_sym = true")
 end

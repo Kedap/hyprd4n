@@ -24,7 +24,7 @@ Barra, isla, menús, avisos y bloqueo que toman los colores de tu fondo.
 
 - **Isla**: el reloj se transforma en reproductor con letra sincronizada, avisos, volumen y brillo.
 - **Barra**: Pac-Man y los fantasmas marcan tus espacios de trabajo.
-- **Menús de rofi**: apps, proyectos, calculadora, emoji, Bitwarden, portapapeles, capturas, sesión, chats de WhatsApp y agenda.
+- **Menús de rofi**: apps, proyectos, calculadora, emoji, Bitwarden, portapapeles, capturas, sesión, chats de WhatsApp, agenda y tareas de Todoist.
 - **Material You**: cambias el fondo y cambian la barra, los menús, los bordes y el bloqueo.
 - **Agentes**: avisa cuando Claude Code, Codex o pi te esperan o terminan, también en el teléfono.
 - **Mochila**: la laptop sigue trabajando con la tapa cerrada, y se cuida de la batería y el calor.
@@ -131,6 +131,7 @@ en otra máquina, busca su nombre con `hyprctl devices` y agrégalo a la lista d
 | Super+H | lanzador |
 | Super+G | chats de WhatsApp |
 | Super+A | agendar una reunión |
+| Super+Shift+T | agregar una tarea a Todoist |
 | Super+O | centro de control, con el panel de agentes (necesita la isla) |
 
 ## Menús de rofi
@@ -149,6 +150,7 @@ anterior. En todos, Escape cierra. Enter sin resultados no hace nada, salvo en `
 | `bitwarden` | copia la contraseña |
 | `whatsapp` (Super+G) | abre el chat, con el cursor en el mensaje; Alt+A le pone un apodo |
 | `agenda` (Super+A) | frase con huecos «Junta con Ana mañana a las 12pm por 1 hora»: Tab y Enter pasan de hueco y Shift+Tab regresa; un hueco vacío toma lo que muestra, que es lo que más usas. Añade el enlace copiado (Alt+E lo quita) y la abre en Thunderbird para guardarla |
+| `tarea` (Super+Shift+T) | la manda a Todoist, que entiende «Revisar PR mañana 9am #codefy @etiqueta p1» en el idioma de tu cuenta. El aviso dice cómo quedó; solo suenan las que tienen hora. La primera vez pide el token (Ajustes → Integraciones → Desarrollador) y lo guarda en el llavero con `secret-tool`, de `libsecret` |
 | `portapapeles` | pega la entrada, sea texto o imagen, con vista previa; Alt+D la borra |
 | `sesion` | bloquear, suspender, Despierto (lab y lite), salir, reiniciar o apagar; los tres últimos piden confirmación |
 | `captura` (Print) | una tecla por opción: `a` área, `v` ventana, `p` esta pantalla, `e` todo el escritorio, `r` repetir la última área; `g` grabar un área, `t` esta pantalla, `s` con sonido |

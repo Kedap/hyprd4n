@@ -1,0 +1,5 @@
+@import "base.rasi"
+
+/* Solo se escribe: sin lista ni contador */
+titulo { children: [ prompt, relleno ]; }
+entry { placeholder: "Revisar PR mañana 9am #codefy"; }

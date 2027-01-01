@@ -14,6 +14,7 @@ local acciones = {
     bitwarden = hl.dsp.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh bitwarden"),
     whatsapp = hl.dsp.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh whatsapp"),
     agenda = hl.dsp.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh agenda"),
+    tarea = hl.dsp.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh tarea"),
     captura = hl.dsp.exec_cmd(ESCRITORIO .. "/comun/rofi/menu.sh captura"),
 }
 for accion, dir in pairs({ izq = "left", abajo = "down", arriba = "up", der = "right" }) do
